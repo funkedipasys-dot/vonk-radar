@@ -1,0 +1,858 @@
+<title>Trend-Radar</title>
+<meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: Sticky-Leiste mit Profil-Sprungmarken, je Profil ein Kartenraster, darunter zwei Artist-Tabellen. Dark-first (Club-Look, Cyan-Stempel wie TAKTWERK). */
+:root { --bg:#0e0f12; --flaeche:#171a21; --rand:#262a34; --fg:#ece9e1; --dezent:#8d93a1; --akzent:#27d7e8; --ok:#7ef29b; --display:"Anton","Impact",sans-serif; --text:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace; color-scheme:dark; }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --bg:#f3f1ec; --flaeche:#ffffff; --rand:#dcd8cf; --fg:#15171c; --dezent:#5c6270; --akzent:#0797a6; --ok:#1f8f45; color-scheme:light; } }
+:root[data-theme="light"] { --bg:#f3f1ec; --flaeche:#ffffff; --rand:#dcd8cf; --fg:#15171c; --dezent:#5c6270; --akzent:#0797a6; --ok:#1f8f45; color-scheme:light; }
+* { box-sizing:border-box; }
+body { background:var(--bg); color:var(--fg); font:15px/1.45 var(--text); margin:0; padding-block:0 48px; padding-inline:16px; }
+a { color:inherit; }
+h1,h2 { font-family:var(--display); font-weight:400; letter-spacing:.02em; text-wrap:balance; margin:0; }
+h1 { font-size:clamp(40px,8vw,72px); line-height:.95; }
+h1 em { font-style:normal; color:var(--akzent); }
+.leiste { position:sticky; top:env(safe-area-inset-top,0px); background:var(--bg); z-index:2; display:flex; flex-wrap:wrap; align-items:baseline; gap:8px 24px; padding-block:14px 10px; border-bottom:1px solid var(--rand); margin-inline:-16px; padding-inline:16px; }
+.leiste nav { display:flex; gap:14px; font-family:var(--mono); font-size:13px; text-transform:uppercase; letter-spacing:.08em; }
+.leiste nav a { text-decoration:none; color:var(--dezent); }
+.leiste nav a:hover, .leiste nav a:focus-visible { color:var(--akzent); }
+.leiste .meta { margin-left:auto; color:var(--dezent); font-size:13px; }
+.intro { max-width:65ch; color:var(--dezent); margin-block:18px 8px; }
+.profil { margin-block:36px 0; }
+.profilkopf { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 18px; margin-block:0 14px; }
+.profilkopf h2 { font-size:clamp(28px,5vw,40px); color:var(--akzent); }
+.stand { margin:0; color:var(--dezent); font-size:13px; flex-basis:100%; }
+.sortieren { font-size:13px; color:var(--dezent); margin-left:auto; }
+.sortieren select { font:inherit; background:var(--flaeche); color:var(--fg); border:1px solid var(--rand); border-radius:6px; padding:4px 8px; }
+.karten { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr)); gap:14px; }
+.karte { display:grid; grid-template-columns:96px 1fr; gap:14px; background:var(--flaeche); border:1px solid var(--rand); border-radius:10px; padding:14px; min-width:0; }
+.art { position:relative; width:96px; aspect-ratio:1; border-radius:8px; overflow:hidden; background:var(--rand); display:grid; place-items:center; font-family:var(--display); font-size:40px; color:var(--dezent); }
+.art img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.art b { position:absolute; left:0; top:0; background:var(--akzent); color:#0e0f12; font:600 12px/1 var(--mono); padding:4px 6px; border-radius:0 0 6px 0; }
+.inhalt { min-width:0; display:flex; flex-direction:column; gap:8px; }
+.kopf h3 { font-size:17px; line-height:1.25; margin:0; font-weight:600; overflow-wrap:anywhere; }
+.kopf h3 a { text-decoration:none; }
+.kopf h3 a:hover { color:var(--akzent); }
+.artist { margin:2px 0 0; color:var(--dezent); font-size:13px; }
+.pills { display:flex; flex-wrap:wrap; gap:6px; }
+.pill { font:500 11px/1 var(--mono); letter-spacing:.04em; text-transform:uppercase; border:1px solid var(--rand); border-radius:999px; padding:5px 8px; color:var(--dezent); text-decoration:none; }
+.pill.tipp { color:var(--akzent); border-color:var(--akzent); }
+.pill.ok { color:var(--ok); border-color:var(--ok); }
+.pill.dl { color:var(--fg); border-style:dashed; }
+.facts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px 10px; margin:0; font-variant-numeric:tabular-nums; }
+.facts dt { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--dezent); }
+.facts dd { margin:0; font-family:var(--mono); font-size:14px; }
+.facts dd.gross { color:var(--akzent); font-size:20px; }
+.facts small { color:var(--ok); font-size:11px; }
+.beschreibung { margin:0; font-size:13px; color:var(--dezent); overflow-wrap:anywhere; }
+.tags { margin:0; font-size:12px; color:var(--dezent); display:flex; flex-wrap:wrap; gap:4px 10px; }
+.aktionen { margin:auto 0 0; }
+.knopf { display:inline-block; background:var(--akzent); color:#0e0f12; font:600 13px/1 var(--text); text-decoration:none; padding:9px 14px; border-radius:6px; }
+.knopf:hover, .knopf:focus-visible { filter:brightness(1.1); }
+.artists { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr)); gap:14px 32px; margin-block:26px 0; }
+.artists h3 { margin:0 0 2px; font-size:16px; }
+.hinweis { margin:0 0 8px; color:var(--dezent); font-size:13px; }
+.artists > div { min-width:0; overflow-x:auto; }
+table { border-collapse:collapse; width:100%; font-size:14px; font-variant-numeric:tabular-nums; }
+th { text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--dezent); font-weight:600; padding:6px 8px 6px 0; border-bottom:1px solid var(--rand); }
+td { padding:7px 8px 7px 0; border-bottom:1px solid var(--rand); }
+td:not(:first-child), th:not(:first-child) { text-align:right; font-family:var(--mono); }
+@media (max-width:480px) { .karte { grid-template-columns:72px 1fr; } .art { width:72px; font-size:30px; } .facts { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (prefers-reduced-motion: no-preference) { .karte { transition:border-color .15s; } .karte:hover { border-color:var(--akzent); } }
+</style>
+<div class="leiste"><h1>Trend-<em>Radar</em></h1><nav><a href="#hardstyle">Hardstyle</a><a href="#hardtechno">Hardtechno</a><a href="#podcasts">Podcasts</a></nav><span class="meta">SoundCloud, letzte 30 Tage · Stand 16.12.2026</span></div>
+<p class="intro">Was gerade Fahrt aufnimmt, nicht wer schon groß ist. Sets, Gelikte und TikTok-Verwurstungen sind raus. <b>↑ Tipp</b> = beste 10 % Velocity, <b>✓ bestätigt</b> = drei Läufe in Folge. Plays/Tag ist beim ersten Lauf der Schnitt seit Upload, danach der echte Zuwachs.</p>
+<section id="hardstyle" class="profil">
+  <header class="profilkopf"><h2>Radar Hardstyle</h2>
+    <p class="stand">Stand 16.12.2026 · 264 Tracks im Fenster · 26 über der Rauschschwelle · Velocity gegen 14.12.2026 (2 Tage)</p>
+    <label class="sortieren">Sortieren <select data-ziel="hardstyle"><option value="protag">Plays/Tag</option><option value="plays">Plays</option><option value="likes">Likes</option><option value="alter">Neueste zuerst</option></select></label>
+  </header>
+  <div class="karten"><article class="karte" data-protag="807" data-plays="2438" data-alter="6" data-likes="78">
+  <div class="art"><span>n</span><img src="https://i1.sndcdn.com/artworks-G4PwpZaJ694SMILp-38Lozg-t300x300.jpg" alt="" loading="lazy" onerror="this.hidden=true"><b>1</b></div>
+  <div class="inhalt">
+    <div class="kopf"><h3><a href="https://soundcloud.com/nolanlmoa/ash-pain" target="_blank" rel="noopener">ASH &amp; PAIN</a></h3>
+      <p class="artist"><a href="https://soundcloud.com/nolanlmoa" target="_blank" rel="noopener">nolanlmoa</a> · 1.064 Follower</p></div>
+    <div class="pills"><span class="pill tipp">↑ Tipp</span><span class="pill">Hardstyle</span><span class="pill">2:18</span><span class="pill">6 Tage alt</span></div>
+    <dl class="facts">
+      <div><dt>Plays/Tag</dt><dd class="gross">807</dd></div>
+      <div><dt>Plays</dt><dd>2.438 <small>+1.613</small></dd></div>
+      <div><dt>Likes</dt><dd>78</dd></div>
+      <div><dt>Reposts</dt><dd>0</dd></div>
+      <div><dt>Kommentare</dt><dd>16</dd></div>
+      <div><dt>Upload</dt><dd>10.12.2026</dd></div>
+    </dl>
+    <p class="beschreibung">Ducal, Lucion - Ash &amp; Pain re-mix + edit</p>
+    <p class="tags"><span>#nxc</span> <span>#hardstyle</span> <span>#rawstyle</span> <span>#euphoric</span> <span>#emotional</span> <span>#motivational</span></p>
+    <p class="aktionen"><a class="knopf" href="https://soundcloud.com/nolanlmoa/ash-pain" target="_blank" rel="noopener">▶ Auf SoundCloud anhören</a></p>
+  </div>
+</article>
+<article class="karte" data-protag="247" data-plays="782" data-alter="3" data-likes="107">
+  <div class="art"><span>U</span><img src="https://i1.sndcdn.com/artworks-k0uPCpjz5P3LR6Iv-SDZh5A-t300x300.jpg" alt="" loading="lazy" onerror="this.hidden=true"><b>2</b></div>
+  <div class="inhalt">
+    <div class="kopf"><h3><a href="https://soundcloud.com/niek-pauly-95202972/unique-under-the-gumptrees" target="_blank" rel="noopener">UNIQUE - UNDER THE GUMPTREES BOOTLEG</a></h3>
+      <p class="artist"><a href="https://soundcloud.com/niek-pauly-95202972" target="_blank" rel="noopener">UNIQUE</a> · 1.563 Follower</p></div>
+    <div class="pills"><span class="pill tipp">↑ Tipp</span><span class="pill">Rawstyle</span><span class="pill">1:27</span><span class="pill">3 Tage alt</span></div>
+    <dl class="facts">
+      <div><dt>Plays/Tag</dt><dd class="gross">247</dd></div>
+      <div><dt>Plays</dt><dd>782 <small>+493</small></dd></div>
+      <div><dt>Likes</dt><dd>107</dd></div>
+      <div><dt>Reposts</dt><dd>3</dd></div>
+      <div><dt>Kommentare</dt><dd>7</dd></div>
+      <div><dt>Upload</dt><dd>13.12.2026</dd></div>
+    </dl>
+    <p class="beschreibung">ENJOY!!</p>
+    
+    <p class="aktionen"><a class="knopf" href="https://soundcloud.com/niek-pauly-95202972/unique-under-the-gumptrees" target="_blank" rel="noopener">▶ Auf SoundCloud anhören</a></p>
+  </div>
+</article>
+<article class="karte" data-protag="411" data-plays="1469" data-alter="7" data-likes="31">
+  <div class="art"><span>D</span><img src="https://i1.sndcdn.com/artworks-nzf00zZeXRqojqie-Nlo1WQ-t300x300.jpg" alt="" loading="lazy" onerror="this.hidden=true"><b>3</b></div>
+  <div class="inhalt">
+    <div class="kopf"><h3><a href="https://soundcloud.com/drckkmmr-official/linkin_park_faint_drckkmmr_edit" target="_blank" rel="noopener">Linkin Park - Faint (DRCKKMMR Schranz Edit)</a></h3>
+      <p class="artist"><a href="https://soundcloud.com/drckkmmr-official" target="_blank" rel="noopener">DRCKKMMR</a> · 196 Follower</p></div>
+    <div class="pills"><span class="pill tipp">↑ Tipp</span><a class="pill dl" href="https://droploud.com/track/90d1dd90-328d-458b-bafe-17e11252553d" target="_blank" rel="noopener">Free Download</a><span class="pill">Schranz</span><span class="pill">2:55</span><span class="pill">7 Tage alt</span></div>
+    <dl class="facts">
+      <div><dt>Plays/Tag</dt><dd class="gross">411</dd></div>
+      <div><dt>Plays</dt><dd>1.469 <small>+822</small></dd></div>
+      <div><dt>Likes</dt><dd>31</dd></div>
+      <div><dt>Reposts</dt><dd>9</dd></div>
+      <div><dt>Kommentare</dt><dd>12</dd></div>
+      <div><dt>Upload</dt><dd>10.12.2026</dd></div>
+    </dl>
+    <p class="beschreibung">🖤 Linkin Park - Faint (DRCKKMMR Schranz Edit) ❗Free Extended Download ⚙️ HARD. DARK. UNFILTERED. ⚙️</p>
+    <p class="tags"><span>#Hardtechno</span> <span>#rawstyle</span> <span>#edm</span> <span>#techno</span> <span>#industrial</span> <span>#hardcore</span></p>
+    <p class="aktionen"><a class="knopf" href="https://soundcloud.com/drckkmmr-official/linkin_park_faint_drckkmmr_edit" target="_blank" rel="noopener">▶ Auf SoundCloud anhören</a></p>
+  </div>
+</article>
+<article class="karte" data-protag="2540" data-plays="13353" data-alter="19" data-likes="1528">
+  <div class="art"><span>G</span><img src="https://i1.sndcdn.com/artworks-6L4ZfROAsWTf-0-t300x300.jpg" alt="" loading="lazy" onerror="this.hidden=true"><b>4</b></div>
+  <div class="inhalt">
+    <div class="kopf"><h3><a href="https://soundcloud.com/gearbox-digital/pump-the-horn" target="_blank" rel="noopener">Pump The Horn</a></h3>
+      <p class="artist"><a href="https://soundcloud.com/gearbox-digital" target="_blank" rel="noopener">Gearbox Digital</a> · 51.751 Follower · Gearbox Digital</p></div>
+    <div class="pills"><a class="pill dl" href="https://gearbox.ffm.to/gbd580-pumpthehorn" target="_blank" rel="noopener">Stream/Buy</a><span class="pill">Hardstyle</span><span class="pill">2:09</span><span class="pill">19 Tage alt</span></div>
+    <dl class="facts">
+      <div><dt>Plays/Tag</dt><dd class="gross">2.540</dd></div>
+      <div><dt>Plays</dt><dd>13.353 <small>+5.079</small></dd></div>
+      <div><dt>Likes</dt><dd>1.528</dd></div>
+      <div><dt>Reposts</dt><dd>50</dd></div>
+      <div><dt>Kommentare</dt><dd>25</dd></div>
+      <div><dt>Upload</dt><dd>27.11.2026</dd></div>
+    </dl>
+    <p class="beschreibung">#GBD580 | Fraw &amp; Exproz - Pump The Horn Release Date: 11/12/2026 OUT NOW: https://gearbox.ffm.to/gbd580-pumpthehorn ❌ Follow our Raw Hardstyle Playlist: https://gearbox.ffm.to/spotify ▼ Connect with Fraw: https://facebook.com/frawmusic http</p>
+    
+    <p class="aktionen"><a class="knopf" href="https://soundcloud.com/gearbox-digital/pump-the-horn" target="_blank" rel="noopener">▶ Auf SoundCloud anhören</a></p>
+  </div>
+</article>
+<article class="karte" data-protag="1180" data-plays="6637" data-alter="21" data-likes="702">
+  <div class="art"><span>C</span><img src="https://i1.sndcdn.com/artworks-SHKuUw7UVGRG-0-t300x300.jpg" alt="" loading="lazy" onerror="this.hidden=true"><b>5</b></div>
+  <div class="inhalt">
+    <div class="kopf"><h3><a href="https://soundcloud.com/classifiedrecords/safe-for-now-khayto-remix" target="_blank" rel="noopener">Safe For Now (Khayto Remix)</a></h3>
+      <p class="artist"><a href="https://soundcloud.com/classifiedrecords" target="_blank" rel="noopener">Classified Records</a> · 3.398 Follower · Classified Records</p></div>
+    <div class="pills"><span class="pill">Hardstyle</span><span class="pill">3:26</span><span class="pill">21 Tage alt</span></div>
+    <dl class="facts">
+      <div><dt>Plays/Tag</dt><dd class="gross">1.180</dd></div>
+      <div><dt>Plays</dt><dd>6.637 <small>+2.360</small></dd></div>
+      <div><dt>Likes</dt><dd>702</dd></div>
+      <div><dt>Reposts</dt><dd>24</dd></div>
+      <div><dt>Kommentare</dt><dd>13</dd></div>
+      <div><dt>Upload</dt><dd>26.11.2026</dd></div>
+    </dl>
+    
+    
+    <p class="aktionen"><a class="knopf" href="https://soundcloud.com/classifiedrecords/safe-for-now-khayto-remix" target="_blank" rel="noopener">▶ Auf SoundCloud anhören</a></p>
+  </div>
+</article>
+<article class="karte" data-protag="1226" data-plays="6944" data-alter="20" data-likes="642">
+  <div class="art"><span>S</span><img src="https://i1.sndcdn.com/artworks-wgC9smgDCgNz-0-t300x300.jpg" alt="" loading="lazy" onerror="this.hidden=true"><b>6</b></div>
+  <div class="inhalt">
+    <div class="kopf"><h3><a href="https://soundcloud.com/spoontechrecords/the-third-tale" target="_blank" rel="noopener">The Third Tale</a></h3>
+      <p class="artist"><a href="https://soundcloud.com/spoontechrecords" target="_blank" rel="noopener">Spoontech Records</a> · 15.911 Follower · Spoontech Records</p></div>
+    <div class="pills"><span class="pill">Hardstyle</span><span class="pill">2:44</span><span class="pill">20 Tage alt</span></div>
+    <dl class="facts">
+      <div><dt>Plays/Tag</dt><dd class="gross">1.226</dd></div>
+      <div><dt>Plays</dt><dd>6.944 <small>+2.451</small></dd></div>
+      <div><dt>Likes</dt><dd>642</dd></div>
+      <div><dt>Reposts</dt><dd>42</dd></div>
+      <div><dt>Kommentare</dt><dd>35</dd></div>
+      <div><dt>Upload</dt><dd>27.11.2026</dd></div>
+    </dl>
+    
+    
+    <p class="aktionen"><a class="knopf" href="https://soundcloud.com/spoontechrecords/the-third-tale" target="_blank" rel="noopener">▶ Auf SoundCloud anhören</a></p>
+  </div>
+</article>
+<article class="karte" data-protag="1137" data-plays="6498" data-alter="6" data-likes="783">
+  <div class="art"><span>G</span><img src="https://i1.sndcdn.com/artworks-K4NU4HJUblc71WlW-RCIDLA-t300x300.jpg" alt="" loading="lazy" onerror="this.hidden=true"><b>7</b></div>
+  <div class="inhalt">
+    <div class="kopf"><h3><a href="https://soundcloud.com/gearbox-digital/anderex-mutilator-twin-turbo" target="_blank" rel="noopener">Anderex &amp; Mutilator - Twin Turbo (Madmize x Zephyr Edit)</a></h3>
+      <p class="artist"><a href="https://soundcloud.com/gearbox-digital" target="_blank" rel="noopener">Gearbox Digital</a> · 51.751 Follower</p></div>
+    <div class="pills"><span class="pill dl">Free DL</span><span class="pill">Raw Hardstyle</span><span class="pill">2:08</span><span class="pill">6 Tage alt</span></div>
+    <dl class="facts">
+      <div><dt>Plays/Tag</dt><dd class="gross">1.137</dd></div>
+      <div><dt>Plays</dt><dd>6.498 <small>+2.274</small></dd></div>
+      <div><dt>Likes</dt><dd>783</dd></div>
+      <div><dt>Reposts</dt><dd>38</dd></div>
+      <div><dt>Kommentare</dt><dd>26</dd></div>
+      <div><dt>Upload</dt><dd>10.12.2026</dd></div>
+    </dl>
+    
+    
+    <p class="aktionen"><a class="knopf" href="https://soundcloud.com/gearbox-digital/anderex-mutilator-twin-turbo" target="_blank" rel="noopener">▶ Auf SoundCloud anhören</a></p>
+  </div>
+</article>
+<article class="karte" data-protag="1832" data-plays="13816" data-alter="9" data-likes="1291">
+  <div class="art"><span>U</span><img src="https://i1.sndcdn.com/artworks-qzCPA40inlyzSf2k-uiKJ1Q-t300x300.jpg" alt="" loading="lazy" onerror="this.hidden=true"><b>8</b></div>
+  <div class="inhalt">
+    <div class="kopf"><h3><a href="https://soundcloud.com/unit-13-industries/buckfast" target="_blank" rel="noopener">KRUELTY x N-VITRAL - BUCKFAST</a></h3>
+      <p class="artist"><a href="https://soundcloud.com/unit-13-industries" target="_blank" rel="noopener">UNIT-13 INDUSTRIES</a> · 2.821 Follower · UNIT-13 INDUSTRIES</p></div>
+    <div class="pills"><a class="pill dl" href="https://kruelvitral.lnk.to/buckfast" target="_blank" rel="noopener">STREAM/DOWNLOAD</a><span class="pill">INDUSTRIAL</span><span class="pill">2:09</span><span class="pill">9 Tage alt</span></div>
+    <dl class="facts">
+      <div><dt>Plays/Tag</dt><dd class="gross">1.832</dd></div>
+      <div><dt>Plays</dt><dd>13.816 <small>+3.663</small></dd></div>
+      <div><dt>Likes</dt><dd>1.291</dd></div>
+      <div><dt>Reposts</dt><dd>44</dd></div>
+      <div><dt>Kommentare</dt><dd>30</dd></div>
+      <div><dt>Upload</dt><dd>07.12.2026</dd></div>
+    </dl>
+    <p class="beschreibung">𝗣𝗢𝗨𝗥 𝗠𝗘 𝗔 𝗣𝗜𝗡𝗧 𝗢𝗙 𝗕𝗨𝗖𝗞𝗙𝗔𝗦𝗧 STREAM/DOWNLOAD THE &#39;BUCKFAST&#39;: https://kruelvitral.lnk.to/buckfast CHECK THE 𝗜𝗡𝗗𝗨𝗦𝗧𝗥𝗜𝗔𝗟 𝗛𝗔𝗥𝗗𝗦𝗧𝗬𝗟𝗘 PLAYLIST ON_SPOTIFY ⬇ bit.ly/bts-spotify 𝗞𝗥𝗨𝗘𝗟𝗧𝗬 [ᴏɴʟɪɴᴇ_ ꜱᴏᴄɪᴀʟꜱ] </p>
+    <p class="tags"><span>#Industrial</span> <span>#raw hardstyle</span> <span>#hard techno</span> <span>#kruelty</span> <span>#n-vitral</span> <span>#unit-13 industries</span></p>
+    <p class="aktionen"><a class="knopf" href="https://soundcloud.com/unit-13-industries/buckfast" target="_blank" rel="noopener">▶ Auf SoundCloud anhören</a></p>
+  </div>
+</article>
+<article class="karte" data-protag="300" data-plays="2265" data-alter="27" data-likes="124">
+  <div class="art"><span>R</span><img src="https://i1.sndcdn.com/artworks-VLOPH1sdVlm20lLm-9rBWoQ-t300x300.jpg" alt="" loading="lazy" onerror="this.hidden=true"><b>9</b></div>
+  <div class="inhalt">
+    <div class="kopf"><h3><a href="https://soundcloud.com/roulix12/enemy-ahead-roulix" target="_blank" rel="noopener">Enemy Ahead - Roulix</a></h3>
+      <p class="artist"><a href="https://soundcloud.com/roulix12" target="_blank" rel="noopener">Roulix</a> · 310 Follower</p></div>
+    <div class="pills"><span class="pill">Electronic</span><span class="pill">2:17</span><span class="pill">27 Tage alt</span></div>
+    <dl class="facts">
+      <div><dt>Plays/Tag</dt><dd class="gross">300</dd></div>
+      <div><dt>Plays</dt><dd>2.265 <small>+599</small></dd></div>
+      <div><dt>Likes</dt><dd>124</dd></div>
+      <div><dt>Reposts</dt><dd>0</dd></div>
+      <div><dt>Kommentare</dt><dd>6</dd></div>
+      <div><dt>Upload</dt><dd>19.11.2026</dd></div>
+    </dl>
+    
+    <p class="tags"><span>#uptempo</span> <span>#rawstyle</span> <span>#hardcore</span></p>
+    <p class="aktionen"><a class="knopf" href="https://soundcloud.com/roulix12/enemy-ahead-roulix" target="_blank" rel="noopener">▶ Auf SoundCloud anhören</a></p>
+  </div>
+</article>
+<article class="karte" data-protag="4296" data-plays="33421" data-alter="13" data-likes="844">
+  <div class="art"><span>H</span><img src="https://i1.sndcdn.com/artworks-CTPkrAEYgzX3-0-t300x300.jpg" alt="" loading="lazy" onerror="this.hidden=true"><b>10</b></div>
+  <div class="inhalt">
+    <div class="kopf"><h3><a href="https://soundcloud.com/hussinbeats-music/break-the-rules-hardstyle-2" target="_blank" rel="noopener">Break The Rules (Hardstyle)</a></h3>
+      <p class="artist"><a href="https://soundcloud.com/hussinbeats-music" target="_blank" rel="noopener">HUSSINBEATS</a> · 394 Follower · Artist Vanguard</p></div>
+    <div class="pills"><span class="pill">Dance</span><span class="pill">2:50</span><span class="pill">13 Tage alt</span></div>
+    <dl class="facts">
+      <div><dt>Plays/Tag</dt><dd class="gross">4.296</dd></div>
+      <div><dt>Plays</dt><dd>33.421 <small>+8.591</small></dd></div>
+      <div><dt>Likes</dt><dd>844</dd></div>
+      <div><dt>Reposts</dt><dd>3</dd></div>
+      <div><dt>Kommentare</dt><dd>5</dd></div>
+      <div><dt>Upload</dt><dd>04.12.2026</dd></div>
+    </dl>
+    
+    <p class="tags"><span>#Hardstyle</span></p>
+    <p class="aktionen"><a class="knopf" href="https://soundcloud.com/hussinbeats-music/break-the-rules-hardstyle-2" target="_blank" rel="noopener">▶ Auf SoundCloud anhören</a></p>
+  </div>
+</article>
+<article class="karte" data-protag="10349" data-plays="133525" data-alter="15" data-likes="8281">
+  <div class="art"><span>A</span><img src="https://i1.sndcdn.com/artworks-6jyZ2iC62Ryv0R85-KmU4Rg-t300x300.jpg" alt="" loading="lazy" onerror="this.hidden=true"><b>11</b></div>
+  <div class="inhalt">
+    <div class="kopf"><h3><a href="https://soundcloud.com/aggressiverecords/hello" target="_blank" rel="noopener">HELLO</a></h3>
+      <p class="artist"><a href="https://soundcloud.com/aggressiverecords" target="_blank" rel="noopener">Aggressive Records</a> · 37.848 Follower</p></div>
+    <div class="pills"><a class="pill dl" href="https://argang.ffm.to/hello" target="_blank" rel="noopener">STREAM / DOWNLOAD</a><span class="pill">Hardstyle</span><span class="pill">2:34</span><span class="pill">15 Tage alt</span></div>
+    <dl class="facts">
+      <div><dt>Plays/Tag</dt><dd class="gross">10.349</dd></div>
+      <div><dt>Plays</dt><dd>133.525 <small>+20.697</small></dd></div>
+      <div><dt>Likes</dt><dd>8.281</dd></div>
+      <div><dt>Reposts</dt><dd>121</dd></div>
+      <div><dt>Kommentare</dt><dd>104</dd></div>
+      <div><dt>Upload</dt><dd>01.12.2026</dd></div>
+    </dl>
+    <p class="beschreibung">👋🏻 STREAM HELLO HERE👋🏻 https://argang.ffm.to/hello 💯 FOLLOW OUR HARDSTYLE PLAYLIST 💯 ▶️ https://argang.nl/playlist 👌🏼 Follow Rooler: ▶️ https://argang.nl/roolerofficial 👌🏼 Follow Levenkhan: ▶️ https://www.instagram.com/levenkhan/ </p>
+    
+    <p class="aktionen"><a class="knopf" href="https://soundcloud.com/aggressiverecords/hello" target="_blank" rel="noopener">▶ Auf SoundCloud anhören</a></p>
+  </div>
+</article>
+<article class="karte" data-protag="383" data-plays="5838" data-alter="19" data-likes="145">
+  <div class="art"><span>B</span><img src="https://i1.sndcdn.com/artworks-c30ioDUEyK138GJf-QyHhIw-t300x300.jpg" alt="" loading="lazy" onerror="this.hidden=true"><b>12</b></div>
+  <div class="inhalt">
+    <div class="kopf"><h3><a href="https://soundcloud.com/djbemax/lalala-pipipi-hardstyle" target="_blank" rel="noopener">Lalala Pipipi (HardStyle)</a></h3>
+      <p class="artist"><a href="https://soundcloud.com/djbemax" target="_blank" rel="noopener">Bemax - ビマックス</a> · 5.614 Follower</p></div>
+    <div class="pills"><span class="pill">Hardstyle</span><span class="pill">1:18</span><span class="pill">19 Tage alt</span></div>
+    <dl class="facts">
+      <div><dt>Plays/Tag</dt><dd class="gross">383</dd></div>
+      <div><dt>Plays</dt><dd>5.838 <small>+765</small></dd></div>
+      <div><dt>Likes</dt><dd>145</dd></div>
+      <div><dt>Reposts</dt><dd>5</dd></div>
+      <div><dt>Kommentare</dt><dd>1</dd></div>
+      <div><dt>Upload</dt><dd>27.11.2026</dd></div>
+    </dl>
+    
+    
+    <p class="aktionen"><a class="knopf" href="https://soundcloud.com/djbemax/lalala-pipipi-hardstyle" target="_blank" rel="noopener">▶ Auf SoundCloud anhören</a></p>
+  </div>
+</article>
+<article class="karte" data-protag="360" data-plays="5638" data-alter="16" data-likes="190">
+  <div class="art"><span>A</span><img src="https://i1.sndcdn.com/artworks-gh7aFkjxLUyIB8ru-cfgSLg-t300x300.jpg" alt="" loading="lazy" onerror="this.hidden=true"><b>13</b></div>
+  <div class="inhalt">
+    <div class="kopf"><h3><a href="https://soundcloud.com/andonismusic/break-the-rules-hardstyle-1" target="_blank" rel="noopener">Break The Rules (Hardstyle)</a></h3>
+      <p class="artist"><a href="https://soundcloud.com/andonismusic" target="_blank" rel="noopener">ANDONIS</a> · 13.660 Follower</p></div>
+    <div class="pills"><span class="pill">–</span><span class="pill">2:53</span><span class="pill">16 Tage alt</span></div>
+    <dl class="facts">
+      <div><dt>Plays/Tag</dt><dd class="gross">360</dd></div>
+      <div><dt>Plays</dt><dd>5.638 <small>+719</small></dd></div>
+      <div><dt>Likes</dt><dd>190</dd></div>
+      <div><dt>Reposts</dt><dd>1</dd></div>
+      <div><dt>Kommentare</dt><dd>3</dd></div>
+      <div><dt>Upload</dt><dd>01.12.2026</dd></div>
+    </dl>
+    
+    <p class="tags"><span>#gym</span> <span>#hardstyle</span> <span>#hardstyle remix</span> <span>#gym music</span> <span>#viral </span> <span>#tiktok remix</span></p>
+    <p class="aktionen"><a class="knopf" href="https://soundcloud.com/andonismusic/break-the-rules-hardstyle-1" target="_blank" rel="noopener">▶ Auf SoundCloud anhören</a></p>
+  </div>
+</article>
+<article class="karte" data-protag="297" data-plays="4750" data-alter="12" data-likes="329">
+  <div class="art"><span>R</span><img src="https://i1.sndcdn.com/artworks-WAevzd6fjSMGGJma-BmN7gg-t300x300.jpg" alt="" loading="lazy" onerror="this.hidden=true"><b>14</b></div>
+  <div class="inhalt">
+    <div class="kopf"><h3><a href="https://soundcloud.com/rawpvck/chefdechantier" target="_blank" rel="noopener">RAWPVCK - Chef De Chantier</a></h3>
+      <p class="artist"><a href="https://soundcloud.com/rawpvck" target="_blank" rel="noopener">RAWPVCK</a> · 6.311 Follower</p></div>
+    <div class="pills"><span class="pill">slowtempo</span><span class="pill">3:03</span><span class="pill">12 Tage alt</span></div>
+    <dl class="facts">
+      <div><dt>Plays/Tag</dt><dd class="gross">297</dd></div>
+      <div><dt>Plays</dt><dd>4.750 <small>+593</small></dd></div>
+      <div><dt>Likes</dt><dd>329</dd></div>
+      <div><dt>Reposts</dt><dd>15</dd></div>
+      <div><dt>Kommentare</dt><dd>13</dd></div>
+      <div><dt>Upload</dt><dd>04.12.2026</dd></div>
+    </dl>
+    <p class="beschreibung">🔨 RAWPVCK – CHEF DE CHANTIER IS OUT NOW !🚧 Le chantier est officiellement lancé ! 💥 Mon nouveau morceau **CHEF DE CHANTIER** est maintenant disponible sur toutes les plateformes ! The construction site is officially OPEN! 💥 My brand-new</p>
+    <p class="tags"><span>#rawpvck</span> <span>#chefdechantier</span> <span>#hardstyle</span> <span>#rawstyle</span> <span>#xtraraw</span> <span>#uptempo</span></p>
+    <p class="aktionen"><a class="knopf" href="https://soundcloud.com/rawpvck/chefdechantier" target="_blank" rel="noopener">▶ Auf SoundCloud anhören</a></p>
+  </div>
+</article>
+<article class="karte" data-protag="1433" data-plays="25067" data-alter="30" data-likes="1160">
+  <div class="art"><span>T</span><img src="https://i1.sndcdn.com/artworks-WauazaSpdAlv-0-t300x300.png" alt="" loading="lazy" onerror="this.hidden=true"><b>15</b></div>
+  <div class="inhalt">
+    <div class="kopf"><h3><a href="https://soundcloud.com/thestraikerz-sc/fireman" target="_blank" rel="noopener">Fireman</a></h3>
+      <p class="artist"><a href="https://soundcloud.com/thestraikerz-sc" target="_blank" rel="noopener">The Straikerz</a> · 617 Follower · Defqon.1 Records</p></div>
+    <div class="pills"><span class="pill">Dance</span><span class="pill">2:38</span><span class="pill">30 Tage alt</span></div>
+    <dl class="facts">
+      <div><dt>Plays/Tag</dt><dd class="gross">1.433</dd></div>
+      <div><dt>Plays</dt><dd>25.067 <small>+2.865</small></dd></div>
+      <div><dt>Likes</dt><dd>1.160</dd></div>
+      <div><dt>Reposts</dt><dd>9</dd></div>
+      <div><dt>Kommentare</dt><dd>7</dd></div>
+      <div><dt>Upload</dt><dd>16.11.2026</dd></div>
+    </dl>
+    
+    <p class="tags"><span>#Hardstyle</span></p>
+    <p class="aktionen"><a class="knopf" href="https://soundcloud.com/thestraikerz-sc/fireman" target="_blank" rel="noopener">▶ Auf SoundCloud anhören</a></p>
+  </div>
+</article>
+<article class="karte" data-protag="318" data-plays="6276" data-alter="16" data-likes="507">
+  <div class="art"><span>U</span><img src="https://i1.sndcdn.com/artworks-LwqAqxX1duUg4Ltq-lYEHKw-t300x300.jpg" alt="" loading="lazy" onerror="this.hidden=true"><b>16</b></div>
+  <div class="inhalt">
+    <div class="kopf"><h3><a href="https://soundcloud.com/unit-13-industries/breakyourspine" target="_blank" rel="noopener">HIGHVØLTAGE - BREAK YOUR SPINE</a></h3>
+      <p class="artist"><a href="https://soundcloud.com/unit-13-industries" target="_blank" rel="noopener">UNIT-13 INDUSTRIES</a> · 2.821 Follower · UNIT-13 INDUSTRIES</p></div>
+    <div class="pills"><a class="pill dl" href="https://unit13.lnk.to/breakyourspine" target="_blank" rel="noopener">STREAM/DOWNLOAD</a><span class="pill">INDUSTRIAL</span><span class="pill">3:20</span><span class="pill">16 Tage alt</span></div>
+    <dl class="facts">
+      <div><dt>Plays/Tag</dt><dd class="gross">318</dd></div>
+      <div><dt>Plays</dt><dd>6.276 <small>+636</small></dd></div>
+      <div><dt>Likes</dt><dd>507</dd></div>
+      <div><dt>Reposts</dt><dd>9</dd></div>
+      <div><dt>Kommentare</dt><dd>23</dd></div>
+      <div><dt>Upload</dt><dd>30.11.2026</dd></div>
+    </dl>
+    <p class="beschreibung">𝗧𝗛𝗘 𝗦𝗣𝗜𝗡𝗘 𝗜𝗦 𝗪𝗛𝗘𝗥𝗘 𝗬𝗢𝗨 𝗕𝗥𝗘𝗔𝗞 𝗔 𝗠𝗔𝗡 STREAM/DOWNLOAD &#39;BREAK YOUR SPINE&#39;: https://unit13.lnk.to/breakyourspine CHECK THE 𝗜𝗡𝗗𝗨𝗦𝗧𝗥𝗜𝗔𝗟 𝗛𝗔𝗥𝗗𝗦𝗧𝗬𝗟𝗘 PLAYLIST ON_SPOTIFY ⬇ https://www.bit.ly/bts-spotify 𝗛</p>
+    <p class="tags"><span>#industrial</span> <span>#hard techno</span> <span>#raw hardstyle</span> <span>#highvoltage</span> <span>#unit-13 industries</span></p>
+    <p class="aktionen"><a class="knopf" href="https://soundcloud.com/unit-13-industries/breakyourspine" target="_blank" rel="noopener">▶ Auf SoundCloud anhören</a></p>
+  </div>
+</article>
+<article class="karte" data-protag="584" data-plays="11794" data-alter="22" data-likes="804">
+  <div class="art"><span>O</span><img src="https://i1.sndcdn.com/artworks-CpExFQXBl4GuwD9M-ANjENg-t300x300.jpg" alt="" loading="lazy" onerror="this.hidden=true"><b>17</b></div>
+  <div class="inhalt">
+    <div class="kopf"><h3><a href="https://soundcloud.com/oxylum/oxylum-cuenta-remix" target="_blank" rel="noopener">OXYLUM - CUENTA REMIX (𝙁𝙍𝙀𝙀 𝘿𝙇)</a></h3>
+      <p class="artist"><a href="https://soundcloud.com/oxylum" target="_blank" rel="noopener">Oxylum</a> · 294 Follower</p></div>
+    <div class="pills"><a class="pill dl" href="https://pumpyoursound.com/f/oxylum/cuenta-remix/241044" target="_blank" rel="noopener">Free download!</a><span class="pill">Hardstyle</span><span class="pill">2:00</span><span class="pill">22 Tage alt</span></div>
+    <dl class="facts">
+      <div><dt>Plays/Tag</dt><dd class="gross">584</dd></div>
+      <div><dt>Plays</dt><dd>11.794 <small>+1.168</small></dd></div>
+      <div><dt>Likes</dt><dd>804</dd></div>
+      <div><dt>Reposts</dt><dd>17</dd></div>
+      <div><dt>Kommentare</dt><dd>10</dd></div>
+      <div><dt>Upload</dt><dd>24.11.2026</dd></div>
+    </dl>
+    <p class="beschreibung">▼ Connect with Oxylum: www.instagram.com/oxylum.mp3 www.tiktok.com/@oxylum.mp3</p>
+    <p class="tags"><span>#uptempo</span> <span>#rawstyle</span> <span>#Hardtechno</span></p>
+    <p class="aktionen"><a class="knopf" href="https://soundcloud.com/oxylum/oxylum-cuenta-remix" target="_blank" rel="noopener">▶ Auf SoundCloud anhören</a></p>
+  </div>
+</article>
+<article class="karte" data-protag="573" data-plays="13153" data-alter="20" data-likes="911">
+  <div class="art"><span>R</span><img src="https://i1.sndcdn.com/artworks-T4pz8xyF78bbo6Qt-HeCmOg-t300x300.jpg" alt="" loading="lazy" onerror="this.hidden=true"><b>18</b></div>
+  <div class="inhalt">
+    <div class="kopf"><h3><a href="https://soundcloud.com/allaboardtheragetrain/burger-kicks-1" target="_blank" rel="noopener">BURGER KICKS</a></h3>
+      <p class="artist"><a href="https://soundcloud.com/allaboardtheragetrain" target="_blank" rel="noopener">RAGETRAIN</a> · 16.434 Follower</p></div>
+    <div class="pills"><span class="pill">Industrial</span><span class="pill">3:06</span><span class="pill">20 Tage alt</span></div>
+    <dl class="facts">
+      <div><dt>Plays/Tag</dt><dd class="gross">573</dd></div>
+      <div><dt>Plays</dt><dd>13.153 <small>+1.146</small></dd></div>
+      <div><dt>Likes</dt><dd>911</dd></div>
+      <div><dt>Reposts</dt><dd>15</dd></div>
+      <div><dt>Kommentare</dt><dd>22</dd></div>
+      <div><dt>Upload</dt><dd>26.11.2026</dd></div>
+    </dl>
+    <p class="beschreibung">ITS FINALLY HERE! THE BURGER MEME IS ALIVE!!!</p>
+    <p class="tags"><span>#Hardcore</span> <span>#rawstyle</span> <span>#reversebass</span></p>
+    <p class="aktionen"><a class="knopf" href="https://soundcloud.com/allaboardtheragetrain/burger-kicks-1" target="_blank" rel="noopener">▶ Auf SoundCloud anhören</a></p>
+  </div>
+</article>
+<article class="karte" data-protag="1457" data-plays="36757" data-alter="21" data-likes="2247">
+  <div class="art"><span>U</span><img src="https://i1.sndcdn.com/artworks-LyXDfMyYTJ04hfeh-LuWGAg-t300x300.jpg" alt="" loading="lazy" onerror="this.hidden=true"><b>19</b></div>
+  <div class="inhalt">
+    <div class="kopf"><h3><a href="https://soundcloud.com/unit-13-industries/motherfcker" target="_blank" rel="noopener">VIEZE ASBAK &amp; KRUELTY - MOTHERF#CKER</a></h3>
+      <p class="artist"><a href="https://soundcloud.com/unit-13-industries" target="_blank" rel="noopener">UNIT-13 INDUSTRIES</a> · 2.821 Follower · UNIT-13 INDUSTRIES</p></div>
+    <div class="pills"><a class="pill dl" href="https://kruelasbak.lnk.to/blowitupep" target="_blank" rel="noopener">STREAM/DOWNLOAD</a><span class="pill">INDUSTRIAL</span><span class="pill">2:02</span><span class="pill">21 Tage alt</span></div>
+    <dl class="facts">
+      <div><dt>Plays/Tag</dt><dd class="gross">1.457</dd></div>
+      <div><dt>Plays</dt><dd>36.757 <small>+2.913</small></dd></div>
+      <div><dt>Likes</dt><dd>2.247</dd></div>
+      <div><dt>Reposts</dt><dd>31</dd></div>
+      <div><dt>Kommentare</dt><dd>16</dd></div>
+      <div><dt>Upload</dt><dd>25.11.2026</dd></div>
+    </dl>
+    <p class="beschreibung">𝗙#𝗖𝗞𝗜𝗡𝗚 𝗠𝗢𝗧𝗛𝗘𝗥𝗙#𝗖𝗞𝗘𝗥 STREAM/DOWNLOAD THE &#39;BLOW IT UP EP&#39;: https://kruelasbak.lnk.to/blowitupep CHECK THE 𝗜𝗡𝗗𝗨𝗦𝗧𝗥𝗜𝗔𝗟 𝗛𝗔𝗥𝗗𝗦𝗧𝗬𝗟𝗘 PLAYLIST ON_SPOTIFY ⬇ bit.ly/bts-spotify 𝗞𝗥𝗨𝗘𝗟𝗧𝗬 [ᴏɴʟɪɴᴇ_ ꜱᴏᴄɪᴀʟꜱ] inst</p>
+    <p class="tags"><span>#industrial</span> <span>#hard techno</span> <span>#raw hardstyle</span> <span>#kruelty</span> <span>#vieze asbak</span> <span>#unit-13 industries</span></p>
+    <p class="aktionen"><a class="knopf" href="https://soundcloud.com/unit-13-industries/motherfcker" target="_blank" rel="noopener">▶ Auf SoundCloud anhören</a></p>
+  </div>
+</article>
+<article class="karte" data-protag="1481" data-plays="44417" data-alter="21" data-likes="2647">
+  <div class="art"><span>U</span><img src="https://i1.sndcdn.com/artworks-by7b7hNXMJUL6syQ-l75XpQ-t300x300.jpg" alt="" loading="lazy" onerror="this.hidden=true"><b>20</b></div>
+  <div class="inhalt">
+    <div class="kopf"><h3><a href="https://soundcloud.com/unit-13-industries/blow-it-up-ush" target="_blank" rel="noopener">VIEZE ASBAK &amp; KRUELTY - BLOW IT UP (USH REMIX)</a></h3>
+      <p class="artist"><a href="https://soundcloud.com/unit-13-industries" target="_blank" rel="noopener">UNIT-13 INDUSTRIES</a> · 2.821 Follower · UNIT-13 INDUSTRIES</p></div>
+    <div class="pills"><a class="pill dl" href="https://kruelasbak.lnk.to/blowitupep" target="_blank" rel="noopener">STREAM/DOWNLOAD</a><span class="pill">INDUSTRIAL</span><span class="pill">3:12</span><span class="pill">21 Tage alt</span></div>
+    <dl class="facts">
+      <div><dt>Plays/Tag</dt><dd class="gross">1.481</dd></div>
+      <div><dt>Plays</dt><dd>44.417 <small>+2.962</small></dd></div>
+      <div><dt>Likes</dt><dd>2.647</dd></div>
+      <div><dt>Reposts</dt><dd>43</dd></div>
+      <div><dt>Kommentare</dt><dd>18</dd></div>
+      <div><dt>Upload</dt><dd>25.11.2026</dd></div>
+    </dl>
+    <p class="beschreibung">𝗪𝗘 𝗪𝗜𝗟𝗟 𝗕𝗟𝗢𝗪 𝗜𝗧 𝗨𝗣 𝗔𝗚𝗔𝗜𝗡 STREAM/DOWNLOAD THE &#39;BLOW IT UP EP&#39;: https://kruelasbak.lnk.to/blowitupep CHECK THE 𝗜𝗡𝗗𝗨𝗦𝗧𝗥𝗜𝗔𝗟 𝗛𝗔𝗥𝗗𝗦𝗧𝗬𝗟𝗘 PLAYLIST ON_SPOTIFY ⬇ bit.ly/bts-spotify 𝗞𝗥𝗨𝗘𝗟𝗧𝗬 [ᴏɴʟɪɴᴇ_ ꜱᴏᴄɪᴀʟꜱ</p>
+    <p class="tags"><span>#industrial</span> <span>#hard techno</span> <span>#raw hardstyle</span> <span>#kruelty</span> <span>#vieze asbak</span> <span>#ush</span></p>
+    <p class="aktionen"><a class="knopf" href="https://soundcloud.com/unit-13-industries/blow-it-up-ush" target="_blank" rel="noopener">▶ Auf SoundCloud anhören</a></p>
+  </div>
+</article></div>
+  <div class="artists">
+    <div><h3>Artists, die wachsen</h3><p class="hinweis">SoundCloud, Follower-Δ gegen 09.12.2026</p>
+      <table><thead><tr><th>Artist</th><th>Follower</th><th>Δ</th><th>Tracks</th></tr></thead><tbody><tr><td><a href="#" target="_blank" rel="noopener">Edison</a></td><td>106</td><td>+33</td><td>1</td></tr><tr><td><a href="#" target="_blank" rel="noopener">Ränkyttäjä</a></td><td>273</td><td>+25</td><td>1</td></tr><tr><td><a href="https://soundcloud.com/oxylum" target="_blank" rel="noopener">Oxylum</a></td><td>294</td><td>+18</td><td>1</td></tr><tr><td><a href="https://soundcloud.com/hussinbeats-music" target="_blank" rel="noopener">HUSSINBEATS</a></td><td>394</td><td>+24</td><td>1</td></tr><tr><td><a href="#" target="_blank" rel="noopener">Fake007</a></td><td>175</td><td>+9</td><td>1</td></tr></tbody></table></div>
+    <div><h3>Last.fm-Artists</h3><p class="hinweis">Tags hardstyle, rawstyle · erster Lauf: Top nach Rang</p><p class="hinweis">Last.fm: Fehler 33: Pro Required - The owner of this API key must have an active Pro subscription to call this method</p></div>
+  </div>
+</section>
+<section id="hardtechno" class="profil">
+  <header class="profilkopf"><h2>Radar Hardtechno</h2>
+    <p class="stand">Stand 16.12.2026 · 275 Tracks im Fenster · 34 über der Rauschschwelle · Velocity gegen 14.12.2026 (2 Tage)</p>
+    <label class="sortieren">Sortieren <select data-ziel="hardtechno"><option value="protag">Plays/Tag</option><option value="plays">Plays</option><option value="likes">Likes</option><option value="alter">Neueste zuerst</option></select></label>
+  </header>
+  <div class="karten"><article class="karte" data-protag="216" data-plays="577" data-alter="3" data-likes="21">
+  <div class="art"><span>‎</span><img src="https://i1.sndcdn.com/artworks-o9uyJ8a7l2iKERiy-XWhhZw-t300x300.jpg" alt="" loading="lazy" onerror="this.hidden=true"><b>1</b></div>
+  <div class="inhalt">
+    <div class="kopf"><h3><a href="https://soundcloud.com/v3nara/v3nara-welcome-shot-drunken" target="_blank" rel="noopener">V3NARA – WELCOME SHOT (Drunken Goddess Reflux OST) [HARD TECHNO]</a></h3>
+      <p class="artist"><a href="https://soundcloud.com/v3nara" target="_blank" rel="noopener">‎V3NARA</a> · 584 Follower</p></div>
+    <div class="pills"><span class="pill tipp">↑ Tipp</span><span class="pill dl">Free DL</span><span class="pill">Hard Techno</span><span class="pill">3:02</span><span class="pill">3 Tage alt</span></div>
+    <dl class="facts">
+      <div><dt>Plays/Tag</dt><dd class="gross">216</dd></div>
+      <div><dt>Plays</dt><dd>577 <small>+431</small></dd></div>
+      <div><dt>Likes</dt><dd>21</dd></div>
+      <div><dt>Reposts</dt><dd>1</dd></div>
+      <div><dt>Kommentare</dt><dd>3</dd></div>
+      <div><dt>Upload</dt><dd>13.12.2026</dd></div>
+    </dl>
+    <p class="beschreibung">WELCOME SHOT reimagined by V3NARA. A powerful HARD TECHNO reinterpretation of the Drunken Goddess Reflux soundtrack. Distorted kicks, aggressive basslines and dark underground energy. 🎮 Original Game: Drunken Goddess Reflux 🎵 Track: WELCO</p>
+    <p class="tags"><span>#V3NARA</span> <span>#Welcome Shot</span> <span>#Drunken Goddess Reflux</span> <span>#Drunken Goddess Reflux OST</span> <span>#Hard Techno</span> <span>#Industrial Techno</span></p>
+    <p class="aktionen"><a class="knopf" href="https://soundcloud.com/v3nara/v3nara-welcome-shot-drunken" target="_blank" rel="noopener">▶ Auf SoundCloud anhören</a></p>
+  </div>
+</article>
+<article class="karte" data-protag="6127" data-plays="23407" data-alter="5" data-likes="2485">
+  <div class="art"><span>K</span><img src="https://i1.sndcdn.com/artworks-G3Y1BCYXhcDJ-0-t300x300.jpg" alt="" loading="lazy" onerror="this.hidden=true"><b>2</b></div>
+  <div class="inhalt">
+    <div class="kopf"><h3><a href="https://soundcloud.com/kobosil/nur-dich-1" target="_blank" rel="noopener">Nur Dich</a></h3>
+      <p class="artist"><a href="https://soundcloud.com/kobosil" target="_blank" rel="noopener">Kobosil</a> · 166.553 Follower · 44 LABEL GROUP</p></div>
+    <div class="pills"><span class="pill ok">✓ bestätigt</span><span class="pill">Electronic</span><span class="pill">4:08</span><span class="pill">5 Tage alt</span></div>
+    <dl class="facts">
+      <div><dt>Plays/Tag</dt><dd class="gross">6.127</dd></div>
+      <div><dt>Plays</dt><dd>23.407 <small>+12.253</small></dd></div>
+      <div><dt>Likes</dt><dd>2.485</dd></div>
+      <div><dt>Reposts</dt><dd>89</dd></div>
+      <div><dt>Kommentare</dt><dd>48</dd></div>
+      <div><dt>Upload</dt><dd>11.12.2026</dd></div>
+    </dl>
+    
+    <p class="tags"><span>#Hard Techno</span></p>
+    <p class="aktionen"><a class="knopf" href="https://soundcloud.com/kobosil/nur-dich-1" target="_blank" rel="noopener">▶ Auf SoundCloud anhören</a></p>
+  </div>
+</article>
+<article class="karte" data-protag="277" data-plays="1237" data-alter="6" data-likes="49">
+  <div class="art"><span>W</span><img src="https://i1.sndcdn.com/artworks-nRMHj5O8pWmtEmue-wqyG3Q-t300x300.jpg" alt="" loading="lazy" onerror="this.hidden=true"><b>3</b></div>
+  <div class="inhalt">
+    <div class="kopf"><h3><a href="https://soundcloud.com/wavefreak17/tremor-hard-techno-remix" target="_blank" rel="noopener">TREMOR HARD TECHNO - REMIX WAVEFREAK (FREE DL)</a></h3>
+      <p class="artist"><a href="https://soundcloud.com/wavefreak17" target="_blank" rel="noopener">WAVEFREAK</a> · 256 Follower</p></div>
+    <div class="pills"><span class="pill tipp">↑ Tipp</span><span class="pill dl">Free DL</span><span class="pill">Techno</span><span class="pill">3:38</span><span class="pill">6 Tage alt</span></div>
+    <dl class="facts">
+      <div><dt>Plays/Tag</dt><dd class="gross">277</dd></div>
+      <div><dt>Plays</dt><dd>1.237 <small>+553</small></dd></div>
+      <div><dt>Likes</dt><dd>49</dd></div>
+      <div><dt>Reposts</dt><dd>17</dd></div>
+      <div><dt>Kommentare</dt><dd>20</dd></div>
+      <div><dt>Upload</dt><dd>10.12.2026</dd></div>
+    </dl>
+    
+    <p class="tags"><span>#Hardtechno</span> <span>#Techno</span> <span>#EDM</span> <span>#Remix</span></p>
+    <p class="aktionen"><a class="knopf" href="https://soundcloud.com/wavefreak17/tremor-hard-techno-remix" target="_blank" rel="noopener">▶ Auf SoundCloud anhören</a></p>
+  </div>
+</article>
+<article class="karte" data-protag="482" data-plays="2228" data-alter="5" data-likes="285">
+  <div class="art"><span>F</span><img src="https://i1.sndcdn.com/artworks-0m64Z4uVAOa5g4Jz-Vi5pdQ-t300x300.jpg" alt="" loading="lazy" onerror="this.hidden=true"><b>4</b></div>
+  <div class="inhalt">
+    <div class="kopf"><h3><a href="https://soundcloud.com/fennxmusic/fennx-heresy-better-off-harder" target="_blank" rel="noopener">FennX &amp; HERESY - BETTER OFF HARDER</a></h3>
+      <p class="artist"><a href="https://soundcloud.com/fennxmusic" target="_blank" rel="noopener">FennX</a> · 13.434 Follower</p></div>
+    <div class="pills"><span class="pill tipp">↑ Tipp</span><a class="pill dl" href="https://droploud.com/track/4ee0152b-1bd6-48a6-8926-0928be730567" target="_blank" rel="noopener">FREE DL</a><span class="pill">Hard Techno</span><span class="pill">3:18</span><span class="pill">5 Tage alt</span></div>
+    <dl class="facts">
+      <div><dt>Plays/Tag</dt><dd class="gross">482</dd></div>
+      <div><dt>Plays</dt><dd>2.228</dd></div>
+      <div><dt>Likes</dt><dd>285</dd></div>
+      <div><dt>Reposts</dt><dd>65</dd></div>
+      <div><dt>Kommentare</dt><dd>70</dd></div>
+      <div><dt>Upload</dt><dd>11.12.2026</dd></div>
+    </dl>
+    <p class="beschreibung">Better Off Alone, but make it harder, enjoy ! Get the &quot;Extended Version&quot; by hitting the &quot;FREE DL&quot; icon. Artist: FennX, HERESY Track Title: BETTER OFF HARDER Release Date: 11-12-2026 Release Format: Digital Mastering : FennX Cover : FennX Or</p>
+    <p class="tags"><span>#Industrial Techno </span> <span>#Zaag</span> <span>#hard techno</span> <span>#Raw</span> <span>#frenchcore</span> <span>#hard industrial</span></p>
+    <p class="aktionen"><a class="knopf" href="https://soundcloud.com/fennxmusic/fennx-heresy-better-off-harder" target="_blank" rel="noopener">▶ Auf SoundCloud anhören</a></p>
+  </div>
+</article>
+<article class="karte" data-protag="3224" data-plays="15901" data-alter="12" data-likes="1637">
+  <div class="art"><span>K</span><img src="https://i1.sndcdn.com/artworks-1WbKvMbfVRz2ktPH-u3tVsg-t300x300.jpg" alt="" loading="lazy" onerror="this.hidden=true"><b>5</b></div>
+  <div class="inhalt">
+    <div class="kopf"><h3><a href="https://soundcloud.com/klofama/taking-over" target="_blank" rel="noopener">TAKING OVER</a></h3>
+      <p class="artist"><a href="https://soundcloud.com/klofama" target="_blank" rel="noopener">KLOFAMA</a> · 42.917 Follower · Chrome Print Records</p></div>
+    <div class="pills"><a class="pill dl" href="https://found.ee/takingover" target="_blank" rel="noopener">Gate / Kauf</a><span class="pill">HardTechno</span><span class="pill">3:56</span><span class="pill">12 Tage alt</span></div>
+    <dl class="facts">
+      <div><dt>Plays/Tag</dt><dd class="gross">3.224</dd></div>
+      <div><dt>Plays</dt><dd>15.901 <small>+6.448</small></dd></div>
+      <div><dt>Likes</dt><dd>1.637</dd></div>
+      <div><dt>Reposts</dt><dd>32</dd></div>
+      <div><dt>Kommentare</dt><dd>36</dd></div>
+      <div><dt>Upload</dt><dd>04.12.2026</dd></div>
+    </dl>
+    <p class="beschreibung">KLOFAMA - TAKING OVER Download / stream: https://found.ee/takingover</p>
+    <p class="tags"><span>##Hardtechno</span></p>
+    <p class="aktionen"><a class="knopf" href="https://soundcloud.com/klofama/taking-over" target="_blank" rel="noopener">▶ Auf SoundCloud anhören</a></p>
+  </div>
+</article>
+<article class="karte" data-protag="242" data-plays="1500" data-alter="6" data-likes="152">
+  <div class="art"><span>R</span><img src="https://i1.sndcdn.com/artworks-PgCm6qnDjcoyN6UN-BDLh1Q-t300x300.jpg" alt="" loading="lazy" onerror="this.hidden=true"><b>6</b></div>
+  <div class="inhalt">
+    <div class="kopf"><h3><a href="https://soundcloud.com/rekktdj/phuuuq" target="_blank" rel="noopener">PHUUUQ (Free DL)</a></h3>
+      <p class="artist"><a href="https://soundcloud.com/rekktdj" target="_blank" rel="noopener">Rekkt</a> · 20.554 Follower</p></div>
+    <div class="pills"><a class="pill dl" href="https://hypeddit.com/rekkt/phuuuq-dl" target="_blank" rel="noopener">FREE DL</a><span class="pill">Hard Techno</span><span class="pill">2:22</span><span class="pill">6 Tage alt</span></div>
+    <dl class="facts">
+      <div><dt>Plays/Tag</dt><dd class="gross">242</dd></div>
+      <div><dt>Plays</dt><dd>1.500 <small>+483</small></dd></div>
+      <div><dt>Likes</dt><dd>152</dd></div>
+      <div><dt>Reposts</dt><dd>13</dd></div>
+      <div><dt>Kommentare</dt><dd>29</dd></div>
+      <div><dt>Upload</dt><dd>11.12.2026</dd></div>
+    </dl>
+    <p class="beschreibung">Free DL Extended mix : hypeddit.com/rekkt/phuuuq-dl Artists : @rekktdj Instagram : www.instagram.com/rekktdj/ Mix &amp; Mastering : @rekktdj Cover : @rekktdj Label : / Format : Digital Release date : 2026/12/11</p>
+    <p class="tags"><span>#Hardcore</span> <span>#Industrial</span> <span>#163</span></p>
+    <p class="aktionen"><a class="knopf" href="https://soundcloud.com/rekktdj/phuuuq" target="_blank" rel="noopener">▶ Auf SoundCloud anhören</a></p>
+  </div>
+</article>
+<article class="karte" data-protag="315" data-plays="2070" data-alter="11" data-likes="123">
+  <div class="art"><span>S</span><img src="https://i1.sndcdn.com/artworks-xJ9fgfGHociskuoa-U9Ygcw-t300x300.jpg" alt="" loading="lazy" onerror="this.hidden=true"><b>7</b></div>
+  <div class="inhalt">
+    <div class="kopf"><h3><a href="https://soundcloud.com/scott-395558292/minecraft-hard-techno-edit" target="_blank" rel="noopener">Minecraft HARD TECHNO EDIT (FREE DL)</a></h3>
+      <p class="artist"><a href="https://soundcloud.com/scott-395558292" target="_blank" rel="noopener">SCØTTY</a> · 171 Follower</p></div>
+    <div class="pills"><span class="pill dl">Free DL</span><span class="pill">Techno</span><span class="pill">2:59</span><span class="pill">11 Tage alt</span></div>
+    <dl class="facts">
+      <div><dt>Plays/Tag</dt><dd class="gross">315</dd></div>
+      <div><dt>Plays</dt><dd>2.070 <small>+630</small></dd></div>
+      <div><dt>Likes</dt><dd>123</dd></div>
+      <div><dt>Reposts</dt><dd>4</dd></div>
+      <div><dt>Kommentare</dt><dd>1</dd></div>
+      <div><dt>Upload</dt><dd>05.12.2026</dd></div>
+    </dl>
+    
+    <p class="tags"><span>#Hardtechno</span></p>
+    <p class="aktionen"><a class="knopf" href="https://soundcloud.com/scott-395558292/minecraft-hard-techno-edit" target="_blank" rel="noopener">▶ Auf SoundCloud anhören</a></p>
+  </div>
+</article>
+<article class="karte" data-protag="1832" data-plays="13816" data-alter="9" data-likes="1291">
+  <div class="art"><span>U</span><img src="https://i1.sndcdn.com/artworks-qzCPA40inlyzSf2k-uiKJ1Q-t300x300.jpg" alt="" loading="lazy" onerror="this.hidden=true"><b>8</b></div>
+  <div class="inhalt">
+    <div class="kopf"><h3><a href="https://soundcloud.com/unit-13-industries/buckfast" target="_blank" rel="noopener">KRUELTY x N-VITRAL - BUCKFAST</a></h3>
+      <p class="artist"><a href="https://soundcloud.com/unit-13-industries" target="_blank" rel="noopener">UNIT-13 INDUSTRIES</a> · 2.821 Follower · UNIT-13 INDUSTRIES</p></div>
+    <div class="pills"><a class="pill dl" href="https://kruelvitral.lnk.to/buckfast" target="_blank" rel="noopener">STREAM/DOWNLOAD</a><span class="pill">INDUSTRIAL</span><span class="pill">2:09</span><span class="pill">9 Tage alt</span></div>
+    <dl class="facts">
+      <div><dt>Plays/Tag</dt><dd class="gross">1.832</dd></div>
+      <div><dt>Plays</dt><dd>13.816 <small>+3.663</small></dd></div>
+      <div><dt>Likes</dt><dd>1.291</dd></div>
+      <div><dt>Reposts</dt><dd>44</dd></div>
+      <div><dt>Kommentare</dt><dd>30</dd></div>
+      <div><dt>Upload</dt><dd>07.12.2026</dd></div>
+    </dl>
+    <p class="beschreibung">𝗣𝗢𝗨𝗥 𝗠𝗘 𝗔 𝗣𝗜𝗡𝗧 𝗢𝗙 𝗕𝗨𝗖𝗞𝗙𝗔𝗦𝗧 STREAM/DOWNLOAD THE &#39;BUCKFAST&#39;: https://kruelvitral.lnk.to/buckfast CHECK THE 𝗜𝗡𝗗𝗨𝗦𝗧𝗥𝗜𝗔𝗟 𝗛𝗔𝗥𝗗𝗦𝗧𝗬𝗟𝗘 PLAYLIST ON_SPOTIFY ⬇ bit.ly/bts-spotify 𝗞𝗥𝗨𝗘𝗟𝗧𝗬 [ᴏɴʟɪɴᴇ_ ꜱᴏᴄɪᴀʟꜱ] </p>
+    <p class="tags"><span>#Industrial</span> <span>#raw hardstyle</span> <span>#hard techno</span> <span>#kruelty</span> <span>#n-vitral</span> <span>#unit-13 industries</span></p>
+    <p class="aktionen"><a class="knopf" href="https://soundcloud.com/unit-13-industries/buckfast" target="_blank" rel="noopener">▶ Auf SoundCloud anhören</a></p>
+  </div>
+</article>
+<article class="karte" data-protag="1164" data-plays="9308" data-alter="20" data-likes="725">
+  <div class="art"><span>K</span><img src="https://i1.sndcdn.com/artworks-rsXZ8z1JAJbz7Rxq-JP6CzA-t300x300.jpg" alt="" loading="lazy" onerror="this.hidden=true"><b>9</b></div>
+  <div class="inhalt">
+    <div class="kopf"><h3><a href="https://soundcloud.com/kranktechno/lokimitdermaske-dj-toerke" target="_blank" rel="noopener">LOKIMITDERMASKE, DJ TÖRKE - HAKKEN (KRANK. Remix)</a></h3>
+      <p class="artist"><a href="https://soundcloud.com/kranktechno" target="_blank" rel="noopener">KRANK.</a> · 5.653 Follower</p></div>
+    <div class="pills"><a class="pill dl" href="https://hypeddit.com/krank/hakkenkrankremix" target="_blank" rel="noopener">LIMITED FREE DOWNLOAD</a><span class="pill">Hard Techno</span><span class="pill">2:32</span><span class="pill">20 Tage alt</span></div>
+    <dl class="facts">
+      <div><dt>Plays/Tag</dt><dd class="gross">1.164</dd></div>
+      <div><dt>Plays</dt><dd>9.308 <small>+2.327</small></dd></div>
+      <div><dt>Likes</dt><dd>725</dd></div>
+      <div><dt>Reposts</dt><dd>34</dd></div>
+      <div><dt>Kommentare</dt><dd>31</dd></div>
+      <div><dt>Upload</dt><dd>26.11.2026</dd></div>
+    </dl>
+    <p class="beschreibung">The &quot;HAKKE&quot; remix everyone needs. Non-commercial remix. All rights belong to the original copyright holders.</p>
+    <p class="tags"><span>#hard techno</span> <span>#techno</span> <span>#uptempo</span> <span>#zaag</span> <span>#DJ TÖRKE</span> <span>#HAKKEN</span></p>
+    <p class="aktionen"><a class="knopf" href="https://soundcloud.com/kranktechno/lokimitdermaske-dj-toerke" target="_blank" rel="noopener">▶ Auf SoundCloud anhören</a></p>
+  </div>
+</article>
+<article class="karte" data-protag="1304" data-plays="12264" data-alter="9" data-likes="1058">
+  <div class="art"><span>G</span><img src="https://i1.sndcdn.com/artworks-bcF8poMaOQTfN3EU-BSj9uA-t300x300.jpg" alt="" loading="lazy" onerror="this.hidden=true"><b>10</b></div>
+  <div class="inhalt">
+    <div class="kopf"><h3><a href="https://soundcloud.com/gospel_techno/vampires_x_lucid" target="_blank" rel="noopener">VAMPiRES (ALBUM PRE-RELEASE)</a></h3>
+      <p class="artist"><a href="https://soundcloud.com/gospel_techno" target="_blank" rel="noopener">GO$PEL</a> · 12.307 Follower</p></div>
+    <div class="pills"><a class="pill dl" href="https://droploud.com/track/41f0f7b6-3428-47fa-ab59-50994b629982" target="_blank" rel="noopener">FREE DL</a><span class="pill">Industrial Techno</span><span class="pill">3:03</span><span class="pill">9 Tage alt</span></div>
+    <dl class="facts">
+      <div><dt>Plays/Tag</dt><dd class="gross">1.304</dd></div>
+      <div><dt>Plays</dt><dd>12.264 <small>+2.608</small></dd></div>
+      <div><dt>Likes</dt><dd>1.058</dd></div>
+      <div><dt>Reposts</dt><dd>109</dd></div>
+      <div><dt>Kommentare</dt><dd>120</dd></div>
+      <div><dt>Upload</dt><dd>07.12.2026</dd></div>
+    </dl>
+    <p class="beschreibung">FULL ALBUM DROPS AT 17TH DECEMBER. FOLLOW LUCiD: https://soundcloud.com/lucidxraw https://www.instagram.com/lucid.xraw/</p>
+    <p class="tags"><span>#Industrial HardTechno</span> <span>#hardtechno</span></p>
+    <p class="aktionen"><a class="knopf" href="https://soundcloud.com/gospel_techno/vampires_x_lucid" target="_blank" rel="noopener">▶ Auf SoundCloud anhören</a></p>
+  </div>
+</article>
+<article class="karte" data-protag="544" data-plays="5277" data-alter="13" data-likes="380">
+  <div class="art"><span>F</span><img src="https://i1.sndcdn.com/artworks-TENtL54FgRgLfDzH-k2O7MA-t300x300.jpg" alt="" loading="lazy" onerror="this.hidden=true"><b>11</b></div>
+  <div class="inhalt">
+    <div class="kopf"><h3><a href="https://soundcloud.com/flkn-music/insomnia" target="_blank" rel="noopener">Insomnia</a></h3>
+      <p class="artist"><a href="https://soundcloud.com/flkn-music" target="_blank" rel="noopener">FLKN</a> · 13.528 Follower</p></div>
+    <div class="pills"><a class="pill dl" href="https://droploud.com/track/0f5082c7-f27e-4faf-852b-76397793e533" target="_blank" rel="noopener">Free Download</a><span class="pill">hard techno</span><span class="pill">2:51</span><span class="pill">13 Tage alt</span></div>
+    <dl class="facts">
+      <div><dt>Plays/Tag</dt><dd class="gross">544</dd></div>
+      <div><dt>Plays</dt><dd>5.277 <small>+1.088</small></dd></div>
+      <div><dt>Likes</dt><dd>380</dd></div>
+      <div><dt>Reposts</dt><dd>88</dd></div>
+      <div><dt>Kommentare</dt><dd>91</dd></div>
+      <div><dt>Upload</dt><dd>03.12.2026</dd></div>
+    </dl>
+    
+    
+    <p class="aktionen"><a class="knopf" href="https://soundcloud.com/flkn-music/insomnia" target="_blank" rel="noopener">▶ Auf SoundCloud anhören</a></p>
+  </div>
+</article>
+<article class="karte" data-protag="1975" data-plays="19359" data-alter="13" data-likes="1128">
+  <div class="art"><span>G</span><img src="https://i1.sndcdn.com/artworks-lfUnQgwubquX-0-t300x300.jpg" alt="" loading="lazy" onerror="this.hidden=true"><b>12</b></div>
+  <div class="inhalt">
+    <div class="kopf"><h3><a href="https://soundcloud.com/gospel_techno/mania" target="_blank" rel="noopener">MANIA</a></h3>
+      <p class="artist"><a href="https://soundcloud.com/gospel_techno" target="_blank" rel="noopener">GO$PEL</a> · 12.307 Follower · broke</p></div>
+    <div class="pills"><a class="pill dl" href="https://droploud.com/track/79ceafb8-9746-405f-8de7-286a7941ede8" target="_blank" rel="noopener">FREE DL</a><span class="pill">Dance</span><span class="pill">1:54</span><span class="pill">13 Tage alt</span></div>
+    <dl class="facts">
+      <div><dt>Plays/Tag</dt><dd class="gross">1.975</dd></div>
+      <div><dt>Plays</dt><dd>19.359 <small>+3.950</small></dd></div>
+      <div><dt>Likes</dt><dd>1.128</dd></div>
+      <div><dt>Reposts</dt><dd>104</dd></div>
+      <div><dt>Kommentare</dt><dd>124</dd></div>
+      <div><dt>Upload</dt><dd>03.12.2026</dd></div>
+    </dl>
+    
+    <p class="tags"><span>#Hard Techno</span></p>
+    <p class="aktionen"><a class="knopf" href="https://soundcloud.com/gospel_techno/mania" target="_blank" rel="noopener">▶ Auf SoundCloud anhören</a></p>
+  </div>
+</article>
+<article class="karte" data-protag="346" data-plays="3551" data-alter="9" data-likes="309">
+  <div class="art"><span>H</span><img src="https://i1.sndcdn.com/artworks-pC2zuS8z6pTEqB93-BxHeWg-t300x300.jpg" alt="" loading="lazy" onerror="this.hidden=true"><b>13</b></div>
+  <div class="inhalt">
+    <div class="kopf"><h3><a href="https://soundcloud.com/user-607197475/stromae-alors-on-danse-horem" target="_blank" rel="noopener">Stromae - Alors on danse (Horem Hard Techno remix) FREE DOWNLOAD</a></h3>
+      <p class="artist"><a href="https://soundcloud.com/user-607197475" target="_blank" rel="noopener">HOREM</a> · 6.362 Follower</p></div>
+    <div class="pills"><a class="pill dl" href="https://droploud.com/track/fa25a490-41e3-415f-bc80-cf13261c6d67" target="_blank" rel="noopener">free download baby !</a><span class="pill">Hardtechno</span><span class="pill">3:38</span><span class="pill">9 Tage alt</span></div>
+    <dl class="facts">
+      <div><dt>Plays/Tag</dt><dd class="gross">346</dd></div>
+      <div><dt>Plays</dt><dd>3.551 <small>+692</small></dd></div>
+      <div><dt>Likes</dt><dd>309</dd></div>
+      <div><dt>Reposts</dt><dd>112</dd></div>
+      <div><dt>Kommentare</dt><dd>125</dd></div>
+      <div><dt>Upload</dt><dd>07.12.2026</dd></div>
+    </dl>
+    <p class="beschreibung">Enjoy fam !❤️</p>
+    <p class="tags"><span>#Rave</span> <span>#Hardtechno</span> <span>#hardtechnoremix</span></p>
+    <p class="aktionen"><a class="knopf" href="https://soundcloud.com/user-607197475/stromae-alors-on-danse-horem" target="_blank" rel="noopener">▶ Auf SoundCloud anhören</a></p>
+  </div>
+</article>
+<article class="karte" data-protag="1238" data-plays="13390" data-alter="12" data-likes="1006">
+  <div class="art"><span>L</span><img src="https://i1.sndcdn.com/artworks-qGp7uMViuNMfuFtV-UV9XVA-t300x300.jpg" alt="" loading="lazy" onerror="this.hidden=true"><b>14</b></div>
+  <div class="inhalt">
+    <div class="kopf"><h3><a href="https://soundcloud.com/lister_aus/lister-anavax-nik-sitz-burn" target="_blank" rel="noopener">LISTER, ANAVAX, NIK SITZ - BURN THIS SHIT DOWN [FREE DL] - Travis Scott</a></h3>
+      <p class="artist"><a href="https://soundcloud.com/lister_aus" target="_blank" rel="noopener">Lister</a> · 42.155 Follower</p></div>
+    <div class="pills"><a class="pill dl" href="https://droploud.com/track/82adc562-4944-4155-ac3b-c5d41644bdc1" target="_blank" rel="noopener">FREE DL</a><span class="pill">HARD TECHNO</span><span class="pill">3:57</span><span class="pill">12 Tage alt</span></div>
+    <dl class="facts">
+      <div><dt>Plays/Tag</dt><dd class="gross">1.238</dd></div>
+      <div><dt>Plays</dt><dd>13.390 <small>+2.476</small></dd></div>
+      <div><dt>Likes</dt><dd>1.006</dd></div>
+      <div><dt>Reposts</dt><dd>282</dd></div>
+      <div><dt>Kommentare</dt><dd>332</dd></div>
+      <div><dt>Upload</dt><dd>04.12.2026</dd></div>
+    </dl>
+    <p class="beschreibung">BURN THIS SHIT DOWNNN new free dl from us, enjoy x follow: https://soundcloud.com/nik-sitzoukis https://soundcloud.com/anavax https://soundcloud.com/lister_aus</p>
+    <p class="tags"><span>#NIKSTERVAX</span> <span>#gta6</span> <span>#travis scott</span></p>
+    <p class="aktionen"><a class="knopf" href="https://soundcloud.com/lister_aus/lister-anavax-nik-sitz-burn" target="_blank" rel="noopener">▶ Auf SoundCloud anhören</a></p>
+  </div>
+</article>
+<article class="karte" data-protag="2607" data-plays="28200" data-alter="15" data-likes="2007">
+  <div class="art"><span>N</span><img src="https://i1.sndcdn.com/artworks-4LzMqlpy6dq0lLpX-Fv2USw-t300x300.jpg" alt="" loading="lazy" onerror="this.hidden=true"><b>15</b></div>
+  <div class="inhalt">
+    <div class="kopf"><h3><a href="https://soundcloud.com/nicekeed/example-changed-the-way-you" target="_blank" rel="noopener">Example - Changed The Way You Kiss Me ( NICE KEED x BUCK REMIX ) [FREE DL EXTENDED]</a></h3>
+      <p class="artist"><a href="https://soundcloud.com/nicekeed" target="_blank" rel="noopener">NICE KEED</a> · 12.770 Follower</p></div>
+    <div class="pills"><a class="pill dl" href="https://droploud.com/track/e2e68519-558c-4ff2-802b-0ac3a3b7e247" target="_blank" rel="noopener">FREE DL</a><span class="pill">Hard Techno</span><span class="pill">3:43</span><span class="pill">15 Tage alt</span></div>
+    <dl class="facts">
+      <div><dt>Plays/Tag</dt><dd class="gross">2.607</dd></div>
+      <div><dt>Plays</dt><dd>28.200 <small>+5.214</small></dd></div>
+      <div><dt>Likes</dt><dd>2.007</dd></div>
+      <div><dt>Reposts</dt><dd>279</dd></div>
+      <div><dt>Kommentare</dt><dd>318</dd></div>
+      <div><dt>Upload</dt><dd>01.12.2026</dd></div>
+    </dl>
+    
+    <p class="tags"><span>#Hard Techno</span></p>
+    <p class="aktionen"><a class="knopf" href="https://soundcloud.com/nicekeed/example-changed-the-way-you" target="_blank" rel="noopener">▶ Auf SoundCloud anhören</a></p>
+  </div>
+</article>
+<article class="karte" data-protag="986" data-plays="10942" data-alter="27" data-likes="836">
+  <div class="art"><span>V</span><img src="https://i1.sndcdn.com/artworks-MIoQoR7x64Yb-0-t300x300.png" alt="" loading="lazy" onerror="this.hidden=true"><b>16</b></div>
+  <div class="inhalt">
+    <div class="kopf"><h3><a href="https://soundcloud.com/voidrageofficial/festival" target="_blank" rel="noopener">FESTIVAL</a></h3>
+      <p class="artist"><a href="https://soundcloud.com/voidrageofficial" target="_blank" rel="noopener">VOIDRAGE</a> · 4.583 Follower · PROPAGANDA RECORDS</p></div>
+    <div class="pills"><span class="pill">Dance</span><span class="pill">2:27</span><span class="pill">27 Tage alt</span></div>
+    <dl class="facts">
+      <div><dt>Plays/Tag</dt><dd class="gross">986</dd></div>
+      <div><dt>Plays</dt><dd>10.942 <small>+1.971</small></dd></div>
+      <div><dt>Likes</dt><dd>836</dd></div>
+      <div><dt>Reposts</dt><dd>18</dd></div>
+      <div><dt>Kommentare</dt><dd>15</dd></div>
+      <div><dt>Upload</dt><dd>19.11.2026</dd></div>
+    </dl>
+    
+    <p class="tags"><span>#Hard Techno</span></p>
+    <p class="aktionen"><a class="knopf" href="https://soundcloud.com/voidrageofficial/festival" target="_blank" rel="noopener">▶ Auf SoundCloud anhören</a></p>
+  </div>
+</article>
+<article class="karte" data-protag="3839" data-plays="49936" data-alter="29" data-likes="3020">
+  <div class="art"><span>K</span><img src="https://i1.sndcdn.com/artworks-otssvB4PAonv-0-t300x300.jpg" alt="" loading="lazy" onerror="this.hidden=true"><b>17</b></div>
+  <div class="inhalt">
+    <div class="kopf"><h3><a href="https://soundcloud.com/kukocologne/schnee-engel" target="_blank" rel="noopener">Schnee Engel</a></h3>
+      <p class="artist"><a href="https://soundcloud.com/kukocologne" target="_blank" rel="noopener">KUKO</a> · 52.737 Follower · KRACH</p></div>
+    <div class="pills"><span class="pill">Electronic</span><span class="pill">4:20</span><span class="pill">29 Tage alt</span></div>
+    <dl class="facts">
+      <div><dt>Plays/Tag</dt><dd class="gross">3.839</dd></div>
+      <div><dt>Plays</dt><dd>49.936 <small>+7.677</small></dd></div>
+      <div><dt>Likes</dt><dd>3.020</dd></div>
+      <div><dt>Reposts</dt><dd>47</dd></div>
+      <div><dt>Kommentare</dt><dd>38</dd></div>
+      <div><dt>Upload</dt><dd>17.11.2026</dd></div>
+    </dl>
+    
+    <p class="tags"><span>#Hard Techno</span></p>
+    <p class="aktionen"><a class="knopf" href="https://soundcloud.com/kukocologne/schnee-engel" target="_blank" rel="noopener">▶ Auf SoundCloud anhören</a></p>
+  </div>
+</article>
+<article class="karte" data-protag="668" data-plays="10133" data-alter="13" data-likes="803">
+  <div class="art"><span>F</span><img src="https://i1.sndcdn.com/artworks-czy5yyTomaoPymel-5wVYrQ-t300x300.jpg" alt="" loading="lazy" onerror="this.hidden=true"><b>18</b></div>
+  <div class="inhalt">
+    <div class="kopf"><h3><a href="https://soundcloud.com/falsive/karah-x-abysss-x-perle-break" target="_blank" rel="noopener">KARAH X ABYSSS X PERLE - BREAK YOUR LIMITS</a></h3>
+      <p class="artist"><a href="https://soundcloud.com/falsive" target="_blank" rel="noopener">Falsive</a> · 42.592 Follower</p></div>
+    <div class="pills"><a class="pill dl" href="https://droploud.com/track/4f2b7a02-2608-4321-a8b3-fcd4c46d0f6b" target="_blank" rel="noopener">Free Download</a><span class="pill">Techno</span><span class="pill">2:35</span><span class="pill">13 Tage alt</span></div>
+    <dl class="facts">
+      <div><dt>Plays/Tag</dt><dd class="gross">668</dd></div>
+      <div><dt>Plays</dt><dd>10.133 <small>+1.335</small></dd></div>
+      <div><dt>Likes</dt><dd>803</dd></div>
+      <div><dt>Reposts</dt><dd>178</dd></div>
+      <div><dt>Kommentare</dt><dd>26</dd></div>
+      <div><dt>Upload</dt><dd>03.12.2026</dd></div>
+    </dl>
+    <p class="beschreibung">&quot;BREAK YOUR LIMITS&quot; Out now on all major platforms.</p>
+    <p class="tags"><span>#techno</span> <span>#Techno-Industrial</span> <span>#Hardtechno</span></p>
+    <p class="aktionen"><a class="knopf" href="https://soundcloud.com/falsive/karah-x-abysss-x-perle-break" target="_blank" rel="noopener">▶ Auf SoundCloud anhören</a></p>
+  </div>
+</article>
+<article class="karte" data-protag="260" data-plays="4379" data-alter="23" data-likes="275">
+  <div class="art"><span>X</span><img src="https://i1.sndcdn.com/artworks-YAQcNmww4uzQT48x-GzeOVw-t300x300.jpg" alt="" loading="lazy" onerror="this.hidden=true"><b>19</b></div>
+  <div class="inhalt">
+    <div class="kopf"><h3><a href="https://soundcloud.com/xidianmusic/david-guetta-kid-cudi-memories-shei-xidian" target="_blank" rel="noopener">DAVID GUETTA FT. KID CUDI - MEMORIES (SHEI &amp; XIDIAN HARD TECHNO EDIT)</a></h3>
+      <p class="artist"><a href="https://soundcloud.com/xidianmusic" target="_blank" rel="noopener">XIDIAN</a> · 2.105 Follower</p></div>
+    <div class="pills"><a class="pill dl" href="https://droploud.com/track/e0ec4f4b-22b9-4de7-9a69-4872b0335d6a" target="_blank" rel="noopener">FREE DOWNLOAD</a><span class="pill">Hard Techno</span><span class="pill">3:48</span><span class="pill">23 Tage alt</span></div>
+    <dl class="facts">
+      <div><dt>Plays/Tag</dt><dd class="gross">260</dd></div>
+      <div><dt>Plays</dt><dd>4.379 <small>+519</small></dd></div>
+      <div><dt>Likes</dt><dd>275</dd></div>
+      <div><dt>Reposts</dt><dd>98</dd></div>
+      <div><dt>Kommentare</dt><dd>101</dd></div>
+      <div><dt>Upload</dt><dd>24.11.2026</dd></div>
+    </dl>
+    <p class="beschreibung">Xidian online: Soundcloud: @xidianmusic Instagram: www.instagram.com/xidian_dj/ Spotify: open.spotify.com/artist/26rpJqptV…alTra2ZUid4jpBDA Follow me on IG if you like my music :) Enjoy! &lt;3</p>
+    <p class="tags"><span>#Hard Techno</span> <span>#David Guetta</span> <span>#Kid Cudi</span> <span>#Memories</span> <span>#Hardtechno</span> <span>#Techno</span></p>
+    <p class="aktionen"><a class="knopf" href="https://soundcloud.com/xidianmusic/david-guetta-kid-cudi-memories-shei-xidian" target="_blank" rel="noopener">▶ Auf SoundCloud anhören</a></p>
+  </div>
+</article>
+<article class="karte" data-protag="444" data-plays="7535" data-alter="13" data-likes="524">
+  <div class="art"><span>K</span><img src="https://i1.sndcdn.com/artworks-nZ0RFs6ft95BbF0J-wuKwtg-t300x300.jpg" alt="" loading="lazy" onerror="this.hidden=true"><b>20</b></div>
+  <div class="inhalt">
+    <div class="kopf"><h3><a href="https://soundcloud.com/kistenbruegger/gala-freed-from-desire-1" target="_blank" rel="noopener">GALA - Freed From Desire (KISTENBRÜGGER HARD TECHNO EDIT)</a></h3>
+      <p class="artist"><a href="https://soundcloud.com/kistenbruegger" target="_blank" rel="noopener">KISTENBRÜGGER</a> · 2.854 Follower</p></div>
+    <div class="pills"><a class="pill dl" href="https://droploud.com/track/f2228203-037c-44fd-8199-9db953b9055f" target="_blank" rel="noopener">Free Download</a><span class="pill">Hard Techno</span><span class="pill">3:08</span><span class="pill">13 Tage alt</span></div>
+    <dl class="facts">
+      <div><dt>Plays/Tag</dt><dd class="gross">444</dd></div>
+      <div><dt>Plays</dt><dd>7.535 <small>+888</small></dd></div>
+      <div><dt>Likes</dt><dd>524</dd></div>
+      <div><dt>Reposts</dt><dd>228</dd></div>
+      <div><dt>Kommentare</dt><dd>52</dd></div>
+      <div><dt>Upload</dt><dd>03.12.2026</dd></div>
+    </dl>
+    <p class="beschreibung">🎶 I made a little edit for you ❤️‍🔥 It&#39;s a &quot;Free Download&quot; for you 🫶 Don&#39;t forget to like 👍 and hit the follow ☑️ to stay updated! My World: Website: https://kistenbruegger.me Instagram: instagram.com/kistenbruegger_music Spotify: https</p>
+    <p class="tags"><span>#Techno</span> <span>#Hardtechno</span> <span>#Remix</span> <span>#techno remix</span> <span>#schranz</span></p>
+    <p class="aktionen"><a class="knopf" href="https://soundcloud.com/kistenbruegger/gala-freed-from-desire-1" target="_blank" rel="noopener">▶ Auf SoundCloud anhören</a></p>
+  </div>
+</article></div>
+  <div class="artists">
+    <div><h3>Artists, die wachsen</h3><p class="hinweis">SoundCloud, Follower-Δ gegen 09.12.2026</p>
+      <table><thead><tr><th>Artist</th><th>Follower</th><th>Δ</th><th>Tracks</th></tr></thead><tbody><tr><td><a href="#" target="_blank" rel="noopener">Edison</a></td><td>106</td><td>+33</td><td>1</td></tr><tr><td><a href="https://soundcloud.com/ourpowerrecords" target="_blank" rel="noopener">OUR POWER RECORDS</a></td><td>646</td><td>+82</td><td>1</td></tr><tr><td><a href="https://soundcloud.com/555-dollars" target="_blank" rel="noopener">555$</a></td><td>527</td><td>+53</td><td>1</td></tr><tr><td><a href="#" target="_blank" rel="noopener">RADIOHYBZ</a></td><td>82</td><td>+20</td><td>9</td></tr><tr><td><a href="https://soundcloud.com/chrome-print-records" target="_blank" rel="noopener">Chrome Print Records</a></td><td>332</td><td>+29</td><td>1</td></tr></tbody></table></div>
+    <div><h3>Last.fm-Artists</h3><p class="hinweis">Tags hard techno · erster Lauf: Top nach Rang</p><p class="hinweis">Last.fm: Fehler 33: Pro Required - The owner of this API key must have an active Pro subscription to call this method</p></div>
+  </div>
+</section>
+<section id="podcasts" class="profil">
+  <header class="profilkopf"><h2>Aus den Podcasts</h2>
+    <p class="stand">Stand 16.12.2026 · hardbase.fm Rawstyle/Rawphoric (7 Tage) + Unleashed · Library, Likes und schon Gemeldetes raus</p></header>
+  <div class="artists"><div><table><thead><tr><th>#</th><th>Track</th><th>Hören</th><th>Quelle</th><th>VÖ</th><th>Score</th></tr></thead><tbody><tr><td>1</td><td>Hard Driver – Spark Inside</td><td><a href="https://soundcloud.com/harddrivermusic/spark-inside" target="_blank" rel="noopener">SC</a> · <a href="https://www.beatport.com/search?q=Hard%20Driver%20Spark%20Inside" target="_blank" rel="noopener">BP</a> · <a href="https://open.spotify.com/search/Hard%20Driver%20Spark%20Inside" target="_blank" rel="noopener">Spotify</a> · <a href="https://www.youtube.com/results?search_query=Hard%20Driver%20Spark%20Inside" target="_blank" rel="noopener">YT</a></td><td>hardbase 1× · Unleashed E166, E165</td><td>23.10.2026</td><td>3</td></tr><tr><td>2</td><td>Rooler &amp; Levenkhan – HELLO</td><td><a href="https://soundcloud.com/k2n5r1x/levenkhan-rooler-hello-1" target="_blank" rel="noopener">SC</a> · <a href="https://www.beatport.com/search?q=Rooler%20%26%20Levenkhan%20HELLO" target="_blank" rel="noopener">BP</a> · <a href="https://open.spotify.com/search/Rooler%20%26%20Levenkhan%20HELLO" target="_blank" rel="noopener">Spotify</a> · <a href="https://www.youtube.com/results?search_query=Rooler%20%26%20Levenkhan%20HELLO" target="_blank" rel="noopener">YT</a></td><td>hardbase 2×</td><td>06.11.2026</td><td>2</td></tr><tr><td>3</td><td>Devin Wild &amp; The Purge – Milano</td><td><a href="https://soundcloud.com/scantraxx/milano" target="_blank" rel="noopener">SC</a> · <a href="https://www.beatport.com/search?q=Devin%20Wild%20%26%20The%20Purge%20Milano" target="_blank" rel="noopener">BP</a> · <a href="https://open.spotify.com/search/Devin%20Wild%20%26%20The%20Purge%20Milano" target="_blank" rel="noopener">Spotify</a> · <a href="https://www.youtube.com/results?search_query=Devin%20Wild%20%26%20The%20Purge%20Milano" target="_blank" rel="noopener">YT</a></td><td>hardbase 2×</td><td>04.12.2026</td><td>2</td></tr><tr><td>4</td><td>The Purge &amp; Testarossa – PRODIGY</td><td><a href="https://soundcloud.com/testarossadj/the-purge-testarossa-prodigy" target="_blank" rel="noopener">SC</a> · <a href="https://www.beatport.com/search?q=The%20Purge%20%26%20Testarossa%20PRODIGY" target="_blank" rel="noopener">BP</a> · <a href="https://open.spotify.com/search/The%20Purge%20%26%20Testarossa%20PRODIGY" target="_blank" rel="noopener">Spotify</a> · <a href="https://www.youtube.com/results?search_query=The%20Purge%20%26%20Testarossa%20PRODIGY" target="_blank" rel="noopener">YT</a></td><td>hardbase 2×</td><td>16.10.2026</td><td>2</td></tr><tr><td>5</td><td>Primeshock &amp; Act Of Rage – Keep On Rising</td><td><a href="https://soundcloud.com/primeshock-music/keep-on-rising" target="_blank" rel="noopener">SC</a> · <a href="https://www.beatport.com/search?q=Primeshock%20%26%20Act%20Of%20Rage%20Keep%20On%20Rising" target="_blank" rel="noopener">BP</a> · <a href="https://open.spotify.com/search/Primeshock%20%26%20Act%20Of%20Rage%20Keep%20On%20Rising" target="_blank" rel="noopener">Spotify</a> · <a href="https://www.youtube.com/results?search_query=Primeshock%20%26%20Act%20Of%20Rage%20Keep%20On%20Rising" target="_blank" rel="noopener">YT</a></td><td>hardbase 2×</td><td>09.10.2026</td><td>2</td></tr><tr><td>6</td><td>Gunz For Hire feat. Max Alexander – Dream On</td><td><a href="https://soundcloud.com/scantraxx/gunz-for-hire-feat-max" target="_blank" rel="noopener">SC</a> · <a href="https://www.beatport.com/search?q=Gunz%20For%20Hire%20feat.%20Max%20Alexander%20Dream%20On" target="_blank" rel="noopener">BP</a> · <a href="https://open.spotify.com/search/Gunz%20For%20Hire%20feat.%20Max%20Alexander%20Dream%20On" target="_blank" rel="noopener">Spotify</a> · <a href="https://www.youtube.com/results?search_query=Gunz%20For%20Hire%20feat.%20Max%20Alexander%20Dream%20On" target="_blank" rel="noopener">YT</a></td><td>hardbase 1× · Unleashed E166</td><td>02.10.2026</td><td>2</td></tr><tr><td>7</td><td>Radical Redemption – Brutal 13.0</td><td><a href="https://soundcloud.com/radical-redemption/brutal-13-0" target="_blank" rel="noopener">SC</a> · <a href="https://www.beatport.com/search?q=Radical%20Redemption%20Brutal%2013.0" target="_blank" rel="noopener">BP</a> · <a href="https://open.spotify.com/search/Radical%20Redemption%20Brutal%2013.0" target="_blank" rel="noopener">Spotify</a> · <a href="https://www.youtube.com/results?search_query=Radical%20Redemption%20Brutal%2013.0" target="_blank" rel="noopener">YT</a></td><td>hardbase 1× · Unleashed E165</td><td>13.11.2026</td><td>2</td></tr><tr><td>8</td><td>Atmozfears &amp; Jesse Jax – In The Cold</td><td><a href="https://soundcloud.com/atmozfears/in-the-cold" target="_blank" rel="noopener">SC</a> · <a href="https://www.beatport.com/search?q=Atmozfears%20%26%20Jesse%20Jax%20In%20The%20Cold" target="_blank" rel="noopener">BP</a> · <a href="https://open.spotify.com/search/Atmozfears%20%26%20Jesse%20Jax%20In%20The%20Cold" target="_blank" rel="noopener">Spotify</a> · <a href="https://www.youtube.com/results?search_query=Atmozfears%20%26%20Jesse%20Jax%20In%20The%20Cold" target="_blank" rel="noopener">YT</a></td><td>hardbase 1× · Unleashed E166</td><td>10.07.2026</td><td>2</td></tr><tr><td>9</td><td>Devin Wild – When The Book Is Closed</td><td><a href="https://soundcloud.com/devinwildmusic/devin-wild-when-the-book-is" target="_blank" rel="noopener">SC</a> · <a href="https://www.beatport.com/search?q=Devin%20Wild%20When%20The%20Book%20Is%20Closed" target="_blank" rel="noopener">BP</a> · <a href="https://open.spotify.com/search/Devin%20Wild%20When%20The%20Book%20Is%20Closed" target="_blank" rel="noopener">Spotify</a> · <a href="https://www.youtube.com/results?search_query=Devin%20Wild%20When%20The%20Book%20Is%20Closed" target="_blank" rel="noopener">YT</a></td><td>Unleashed E166, E165</td><td>16.10.2026</td><td>2</td></tr><tr><td>10</td><td>Da Tweekaz and Rebelion – This Feeling</td><td><a href="https://soundcloud.com/datweekaz/this-feeling" target="_blank" rel="noopener">SC</a> · <a href="https://www.beatport.com/search?q=Da%20Tweekaz%20and%20Rebelion%20This%20Feeling" target="_blank" rel="noopener">BP</a> · <a href="https://open.spotify.com/search/Da%20Tweekaz%20and%20Rebelion%20This%20Feeling" target="_blank" rel="noopener">Spotify</a> · <a href="https://www.youtube.com/results?search_query=Da%20Tweekaz%20and%20Rebelion%20This%20Feeling" target="_blank" rel="noopener">YT</a></td><td>Unleashed E166, E165</td><td>16.10.2026</td><td>2</td></tr><tr><td>11</td><td>Digital Punk ft. Sabacca – Toxic (Titan Remix)</td><td><a href="https://soundcloud.com/scantraxx/digital-punk-sabacca-toxic" target="_blank" rel="noopener">SC</a> · <a href="https://www.beatport.com/search?q=Digital%20Punk%20ft.%20Sabacca%20Toxic%20(Titan%20Remix)" target="_blank" rel="noopener">BP</a> · <a href="https://open.spotify.com/search/Digital%20Punk%20ft.%20Sabacca%20Toxic%20(Titan%20Remix)" target="_blank" rel="noopener">Spotify</a> · <a href="https://www.youtube.com/results?search_query=Digital%20Punk%20ft.%20Sabacca%20Toxic%20(Titan%20Remix)" target="_blank" rel="noopener">YT</a></td><td>Unleashed E166, E165</td><td>13.11.2026</td><td>2</td></tr><tr><td>12</td><td>Level One X Digital Punk – The Light</td><td><a href="https://soundcloud.com/scantraxx/level-one-digital-punk-the" target="_blank" rel="noopener">SC</a> · <a href="https://www.beatport.com/search?q=Level%20One%20X%20Digital%20Punk%20The%20Light" target="_blank" rel="noopener">BP</a> · <a href="https://open.spotify.com/search/Level%20One%20X%20Digital%20Punk%20The%20Light" target="_blank" rel="noopener">Spotify</a> · <a href="https://www.youtube.com/results?search_query=Level%20One%20X%20Digital%20Punk%20The%20Light" target="_blank" rel="noopener">YT</a></td><td>Unleashed E166, E165</td><td>05.11.2026</td><td>2</td></tr><tr><td>13</td><td>Unresolved &amp; Refold – Blinding Lights</td><td><a href="https://soundcloud.com/unresolved-music/blinding-lights" target="_blank" rel="noopener">SC</a> · <a href="https://www.beatport.com/search?q=Unresolved%20%26%20Refold%20Blinding%20Lights" target="_blank" rel="noopener">BP</a> · <a href="https://open.spotify.com/search/Unresolved%20%26%20Refold%20Blinding%20Lights" target="_blank" rel="noopener">Spotify</a> · <a href="https://www.youtube.com/results?search_query=Unresolved%20%26%20Refold%20Blinding%20Lights" target="_blank" rel="noopener">YT</a></td><td>Unleashed E166, E165</td><td>13.11.2026</td><td>2</td></tr><tr><td>14</td><td>Digital Punk &amp; Radical Redemption – Tear Shit Up</td><td><a href="https://soundcloud.com/radical-redemption/tear-shit-up" target="_blank" rel="noopener">SC</a> · <a href="https://www.beatport.com/search?q=Digital%20Punk%20%26%20Radical%20Redemption%20Tear%20Shit%20Up" target="_blank" rel="noopener">BP</a> · <a href="https://open.spotify.com/search/Digital%20Punk%20%26%20Radical%20Redemption%20Tear%20Shit%20Up" target="_blank" rel="noopener">Spotify</a> · <a href="https://www.youtube.com/results?search_query=Digital%20Punk%20%26%20Radical%20Redemption%20Tear%20Shit%20Up" target="_blank" rel="noopener">YT</a></td><td>Unleashed E166, E165</td><td>27.11.2026</td><td>2</td></tr><tr><td>15</td><td>Act Of Rage &amp; E-Life – Uncharted</td><td><a href="https://soundcloud.com/act-of-rage/act-of-rage-e-life-uncharted" target="_blank" rel="noopener">SC</a> · <a href="https://www.beatport.com/search?q=Act%20Of%20Rage%20%26%20E-Life%20Uncharted" target="_blank" rel="noopener">BP</a> · <a href="https://open.spotify.com/search/Act%20Of%20Rage%20%26%20E-Life%20Uncharted" target="_blank" rel="noopener">Spotify</a> · <a href="https://www.youtube.com/results?search_query=Act%20Of%20Rage%20%26%20E-Life%20Uncharted" target="_blank" rel="noopener">YT</a></td><td>Unleashed E166, E165</td><td>03.11.2026</td><td>2</td></tr><tr><td>16</td><td>Digital Punk X Nolz – Into The Fire</td><td><a href="https://soundcloud.com/scantraxx/digital-punk-nolz-into-the-fire" target="_blank" rel="noopener">SC</a> · <a href="https://www.beatport.com/search?q=Digital%20Punk%20X%20Nolz%20Into%20The%20Fire" target="_blank" rel="noopener">BP</a> · <a href="https://open.spotify.com/search/Digital%20Punk%20X%20Nolz%20Into%20The%20Fire" target="_blank" rel="noopener">Spotify</a> · <a href="https://www.youtube.com/results?search_query=Digital%20Punk%20X%20Nolz%20Into%20The%20Fire" target="_blank" rel="noopener">YT</a></td><td>Unleashed E166, E165</td><td>13.11.2026</td><td>2</td></tr><tr><td>17</td><td>Regain &amp; Nightcraft – Nightmare</td><td><a href="https://soundcloud.com/nightcraft_official/nightmare" target="_blank" rel="noopener">SC</a> · <a href="https://www.beatport.com/search?q=Regain%20%26%20Nightcraft%20Nightmare" target="_blank" rel="noopener">BP</a> · <a href="https://open.spotify.com/search/Regain%20%26%20Nightcraft%20Nightmare" target="_blank" rel="noopener">Spotify</a> · <a href="https://www.youtube.com/results?search_query=Regain%20%26%20Nightcraft%20Nightmare" target="_blank" rel="noopener">YT</a></td><td>Unleashed E166, E165</td><td>12.11.2026</td><td>2</td></tr><tr><td>18</td><td>Evil Activities – Live Ammunition (Nosferatu Remix)</td><td><a href="https://soundcloud.com/mastersofhardcore/evil-activities-live" target="_blank" rel="noopener">SC</a> · <a href="https://www.beatport.com/search?q=Evil%20Activities%20Live%20Ammunition%20(Nosferatu%20Remix)" target="_blank" rel="noopener">BP</a> · <a href="https://open.spotify.com/search/Evil%20Activities%20Live%20Ammunition%20(Nosferatu%20Remix)" target="_blank" rel="noopener">Spotify</a> · <a href="https://www.youtube.com/results?search_query=Evil%20Activities%20Live%20Ammunition%20(Nosferatu%20Remix)" target="_blank" rel="noopener">YT</a></td><td>Unleashed E166, E165</td><td>16.10.2026</td><td>2</td></tr><tr><td>19</td><td>Yoshiko – Lean On</td><td><a href="https://soundcloud.com/officialyoshiko/lean-on" target="_blank" rel="noopener">SC</a> · <a href="https://www.beatport.com/search?q=Yoshiko%20Lean%20On" target="_blank" rel="noopener">BP</a> · <a href="https://open.spotify.com/search/Yoshiko%20Lean%20On" target="_blank" rel="noopener">Spotify</a> · <a href="https://www.youtube.com/results?search_query=Yoshiko%20Lean%20On" target="_blank" rel="noopener">YT</a></td><td>hardbase 1×</td><td>03.12.2026</td><td>1</td></tr><tr><td>20</td><td>DEEZL &amp; Exoform – Archangels</td><td><a href="https://soundcloud.com/gearbox-digital/archangels" target="_blank" rel="noopener">SC</a> · <a href="https://www.beatport.com/search?q=DEEZL%20%26%20Exoform%20Archangels" target="_blank" rel="noopener">BP</a> · <a href="https://open.spotify.com/search/DEEZL%20%26%20Exoform%20Archangels" target="_blank" rel="noopener">Spotify</a> · <a href="https://www.youtube.com/results?search_query=DEEZL%20%26%20Exoform%20Archangels" target="_blank" rel="noopener">YT</a></td><td>hardbase 1×</td><td>06.11.2026</td><td>1</td></tr></tbody></table></div></div>
+</section>
+<script>
+document.querySelectorAll('.sortieren select').forEach(sel => sel.addEventListener('change', () => {
+  const raster = document.querySelector('#' + sel.dataset.ziel + ' .karten'), k = sel.value;
+  const karten = [...raster.children].sort((a, b) => k === 'alter' ? a.dataset.alter - b.dataset.alter : b.dataset[k] - a.dataset[k]);
+  karten.forEach((c, i) => { raster.appendChild(c); c.querySelector('.art b').textContent = i + 1; });
+}));
+</script>
