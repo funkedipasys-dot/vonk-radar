@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><title>Rawstyle-Radar</title>
+<meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+:root { --bg:#0e0f12; --flaeche:#171a21; --rand:#262a34; --fg:#ece9e1; --dezent:#8d93a1; --akzent:#27d7e8; --ok:#7ef29b; --warn:#ffb74a; color-scheme:dark; }
+@media (prefers-color-scheme: light) { :root { --bg:#f3f1ec; --flaeche:#fff; --rand:#dcd8cf; --fg:#15171c; --dezent:#5c6270; --akzent:#0797a6; --ok:#1f8f45; --warn:#a85b00; color-scheme:light; } }
+* { box-sizing:border-box; }
+body { background:var(--bg); color:var(--fg); font:15px/1.45 "IBM Plex Sans",system-ui,sans-serif; margin:0 auto; max-width:1100px; padding:24px 16px 48px; overflow-wrap:anywhere; }
+a { color:inherit; }
+h1,h2 { font-family:"Anton","Impact",sans-serif; font-weight:400; letter-spacing:.02em; margin:0; }
+h1 { font-size:clamp(40px,8vw,72px); line-height:.95; }
+h2 { font-size:clamp(22px,4vw,30px); margin:36px 0 12px; }
+h3 { font-size:17px; line-height:1.25; margin:8px 0 0; }
+.stand { font:500 13px/1.4 "IBM Plex Mono",monospace; margin:14px 0 0; color:var(--ok); }
+.stand.eingeschraenkt, .stand.fehlgeschlagen { color:var(--warn); }
+dl { margin:10px 0 0; font-size:13px; color:var(--dezent); display:grid; gap:4px; }
+dl div { display:flex; gap:8px; } dt { flex:0 0 110px; } dd { margin:0; color:var(--fg); }
+.karten { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr)); gap:14px; }
+.karte { background:var(--flaeche); border:1px solid var(--rand); border-radius:10px; padding:14px; display:flex; flex-direction:column; }
+.platz { font:500 11px/1 "IBM Plex Mono",monospace; letter-spacing:.04em; text-transform:uppercase; color:var(--akzent); margin:0; }
+.platz.classic { color:var(--warn); }
+.artist, .grund { margin:2px 0 0; color:var(--dezent); font-size:13px; } .grund { margin:10px 0 14px; }
+.aktionen { margin:auto 0 0; } .knopf { display:inline-block; background:var(--akzent); color:#0e0f12; font-weight:600; font-size:14px; text-decoration:none; padding:10px 16px; border-radius:6px; }
+.extern { margin-left:6px; padding:10px; font-size:14px; }
+.gesperrt { margin:0; padding-left:18px; font-size:14px; } .gesperrt li { margin:6px 0; } .hinweis { color:var(--dezent); font-size:13px; margin:0 0 10px; }
+</style></head><body>
+<h1>Rawstyle-Radar</h1>
+<p class="stand ok">Lauf in Ordnung · 30.12.26, 19:33</p>
+<dl>
+<div><dt>Geliefert</dt><dd>5 von 5 gewählten Tracks bestätigt</dd></div>
+<div><dt>Library-Stand</dt><dd>30.12.26, 11:16</dd></div>
+<div><dt>Quellen</dt><dd>Netz-Releases 477, Fassungen 429, verworfen 8, Unleashed-Folgen 26, hardbase-Plays 236, Playlist Scantraxx 50 (0 neu), Playlist Aggressive 99 (0 neu), Playlist Gearbox 100 (0 neu), Classics 100, Set-Funde 296, davon neu und auf Beatport 54</dd></div>
+<div><dt>Störungen</dt><dd>keine</dd></div>
+<div><dt>Aufgefüllt aus</dt><dd>nichts</dd></div>
+</dl>
+<h2>Mittwoch, 30.12.2026</h2>
+<ol class="karten">
+<li class="karte">
+<p class="platz">Vertraut</p>
+<h3>PRIMETIME</h3><p class="artist">Aversion, The Dark Horror</p>
+<p class="grund">Artist im Netz, Gewicht 72<br>TC Records (NL) · 17.12.2026</p>
+<p class="aktionen"><a class="knopf" href="https://open.spotify.com/track/2WOvj3wW4pdyJR1hZVPoh8">Spotify</a><a class="extern" href="https://www.beatport.com/track/x/31622233">Beatport</a></p></li>
+<li class="karte">
+<p class="platz">Vertraut</p>
+<h3>TAKE AWAY THE PAIN</h3><p class="artist">Anderex, Samuel Moriero</p>
+<p class="grund">Artist im Netz, Gewicht 9<br>Bounce &#38; Bass · 18.12.2026</p>
+<p class="aktionen"><a class="knopf" href="https://open.spotify.com/track/452Dvp3bjqL9cIvFc9UhRl">Spotify</a><a class="extern" href="https://www.beatport.com/track/x/31650105">Beatport</a></p></li>
+<li class="karte">
+<p class="platz">Aus Sets</p>
+<h3>Born For Greatness</h3><p class="artist">Digital Punk</p>
+<p class="grund">3 Punkte: hardbase 2×, Unleashed E166<br>Scantraxx · 13.11.2026</p>
+<p class="aktionen"><a class="knopf" href="https://open.spotify.com/track/292lDDcyrKxkcXBZ9o2fCM">Spotify</a><a class="extern" href="https://www.beatport.com/track/x/31160844">Beatport</a></p></li>
+<li class="karte">
+<p class="platz">Aus Sets</p>
+<h3>When The Book Is Closed</h3><p class="artist">Devin Wild</p>
+<p class="grund">2 Punkte: Unleashed E166, Unleashed E165<br>Scantraxx · 13.11.2026</p>
+<p class="aktionen"><a class="knopf" href="https://open.spotify.com/track/6DLuGdAK2KYihyLD7VFEWJ">Spotify</a><a class="extern" href="https://www.beatport.com/track/x/31169445">Beatport</a></p></li>
+<li class="karte">
+<p class="platz">Newcomer</p>
+<h3>You&#39;re Gonna Pay!</h3><p class="artist">Nside, YZZI</p>
+<p class="grund">Label Unfold Music Records, Gewicht 11<br>Unfold Music Records · 18.12.2026</p>
+<p class="aktionen"><a class="knopf" href="https://open.spotify.com/track/2KpecX2OznNeSk8D357rOC">Spotify</a><a class="extern" href="https://www.beatport.com/track/x/31646569">Beatport</a></p></li>
+</ol>
+<h2>In Deutschland gesperrt</h2>
+<p class="hinweis">Wird 60 Tage lang täglich neu geprüft.</p>
+<ul class="gesperrt"><li><a href="https://www.beatport.com/track/x/31462678">The Straikerz, Detailed, Damaxy – Bastards</a> (PAPI RAVE)</li><li><a href="https://www.beatport.com/track/x/31133255">E-Life, Act of rage – Uncharted</a> (Minus Is More)</li></ul>
+</body></html>
