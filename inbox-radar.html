@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><title>Rawstyle-Radar</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7Lu7fBYVHB82RYh/wEtYMF3B8sW1N8lpalKSu2w3PAc='; connect-src https://api.spotify.com https://accounts.spotify.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
@@ -22,8 +23,11 @@ dl div { display:flex; gap:8px; } dt { flex:0 0 110px; } dd { margin:0; color:va
 .platz.classic { color:var(--warn); }
 .artist, .grund { margin:2px 0 0; color:var(--dezent); font-size:13px; } .grund { margin:10px 0 14px; }
 .aktionen { margin:auto 0 0; } .knopf { display:inline-block; background:var(--akzent); color:#0e0f12; font-weight:600; font-size:14px; text-decoration:none; padding:10px 16px; border-radius:6px; }
+.herz { font:26px/1 system-ui,sans-serif; background:none; border:0; color:var(--dezent); cursor:pointer; min-width:44px; min-height:44px; padding:0; }
+.herz[aria-pressed=true] { color:#ff3b5c; } .herz:disabled { opacity:.4; } .aktionen .herz { margin-left:auto; } .aktionen { display:flex; align-items:center; }
+[hidden] { display:none !important; } #meldung { color:var(--warn); font-size:13px; margin:10px 0 0; } #verbinden { border:0; font-family:inherit; cursor:pointer; margin-top:16px; }
 .extern { margin-left:6px; padding:10px; font-size:14px; }
-.gesperrt { margin:0; padding-left:18px; font-size:14px; } .gesperrt li { margin:6px 0; } .hinweis { color:var(--dezent); font-size:13px; margin:0 0 10px; }
+.gesperrt { margin:0; padding-left:18px; font-size:14px; } .gesperrt li { margin:6px 0; } summary { cursor:pointer; padding:10px 0; } .hinweis { color:var(--dezent); font-size:13px; margin:0 0 10px; }
 </style></head><body>
 <h1>Rawstyle-Radar</h1>
 <p class="stand ok">Lauf in Ordnung · 30.12.26, 19:33</p>
@@ -34,35 +38,122 @@ dl div { display:flex; gap:8px; } dt { flex:0 0 110px; } dd { margin:0; color:va
 <div><dt>Störungen</dt><dd>keine</dd></div>
 <div><dt>Aufgefüllt aus</dt><dd>nichts</dd></div>
 </dl>
+<button id="verbinden" class="knopf" type="button" hidden>Mit Spotify verbinden, um Herzen zu vergeben</button>
+<p id="meldung" role="status"></p>
 <h2>Mittwoch, 30.12.2026</h2>
 <ol class="karten">
 <li class="karte">
 <p class="platz">Vertraut</p>
 <h3>PRIMETIME</h3><p class="artist">Aversion, The Dark Horror</p>
 <p class="grund">Artist im Netz, Gewicht 72<br>TC Records (NL) · 17.12.2026</p>
-<p class="aktionen"><a class="knopf" href="https://open.spotify.com/track/2WOvj3wW4pdyJR1hZVPoh8">Spotify</a><a class="extern" href="https://www.beatport.com/track/x/31622233">Beatport</a></p></li>
+<p class="aktionen"><a class="knopf" href="https://open.spotify.com/track/2WOvj3wW4pdyJR1hZVPoh8">Spotify</a><a class="extern" href="https://www.beatport.com/track/x/31622233">Beatport</a><button class="herz" type="button" hidden data-uri="spotify:track:2WOvj3wW4pdyJR1hZVPoh8" aria-pressed="false" aria-label="Herz für PRIMETIME">♡</button></p></li>
 <li class="karte">
 <p class="platz">Vertraut</p>
 <h3>TAKE AWAY THE PAIN</h3><p class="artist">Anderex, Samuel Moriero</p>
 <p class="grund">Artist im Netz, Gewicht 9<br>Bounce &#38; Bass · 18.12.2026</p>
-<p class="aktionen"><a class="knopf" href="https://open.spotify.com/track/452Dvp3bjqL9cIvFc9UhRl">Spotify</a><a class="extern" href="https://www.beatport.com/track/x/31650105">Beatport</a></p></li>
+<p class="aktionen"><a class="knopf" href="https://open.spotify.com/track/452Dvp3bjqL9cIvFc9UhRl">Spotify</a><a class="extern" href="https://www.beatport.com/track/x/31650105">Beatport</a><button class="herz" type="button" hidden data-uri="spotify:track:452Dvp3bjqL9cIvFc9UhRl" aria-pressed="false" aria-label="Herz für TAKE AWAY THE PAIN">♡</button></p></li>
 <li class="karte">
 <p class="platz">Aus Sets</p>
 <h3>Born For Greatness</h3><p class="artist">Digital Punk</p>
 <p class="grund">3 Punkte: hardbase 2×, Unleashed E166<br>Scantraxx · 13.11.2026</p>
-<p class="aktionen"><a class="knopf" href="https://open.spotify.com/track/292lDDcyrKxkcXBZ9o2fCM">Spotify</a><a class="extern" href="https://www.beatport.com/track/x/31160844">Beatport</a></p></li>
+<p class="aktionen"><a class="knopf" href="https://open.spotify.com/track/292lDDcyrKxkcXBZ9o2fCM">Spotify</a><a class="extern" href="https://www.beatport.com/track/x/31160844">Beatport</a><button class="herz" type="button" hidden data-uri="spotify:track:292lDDcyrKxkcXBZ9o2fCM" aria-pressed="false" aria-label="Herz für Born For Greatness">♡</button></p></li>
 <li class="karte">
 <p class="platz">Aus Sets</p>
 <h3>When The Book Is Closed</h3><p class="artist">Devin Wild</p>
 <p class="grund">2 Punkte: Unleashed E166, Unleashed E165<br>Scantraxx · 13.11.2026</p>
-<p class="aktionen"><a class="knopf" href="https://open.spotify.com/track/6DLuGdAK2KYihyLD7VFEWJ">Spotify</a><a class="extern" href="https://www.beatport.com/track/x/31169445">Beatport</a></p></li>
+<p class="aktionen"><a class="knopf" href="https://open.spotify.com/track/6DLuGdAK2KYihyLD7VFEWJ">Spotify</a><a class="extern" href="https://www.beatport.com/track/x/31169445">Beatport</a><button class="herz" type="button" hidden data-uri="spotify:track:6DLuGdAK2KYihyLD7VFEWJ" aria-pressed="false" aria-label="Herz für When The Book Is Closed">♡</button></p></li>
 <li class="karte">
 <p class="platz">Newcomer</p>
 <h3>You&#39;re Gonna Pay!</h3><p class="artist">Nside, YZZI</p>
 <p class="grund">Label Unfold Music Records, Gewicht 11<br>Unfold Music Records · 18.12.2026</p>
-<p class="aktionen"><a class="knopf" href="https://open.spotify.com/track/2KpecX2OznNeSk8D357rOC">Spotify</a><a class="extern" href="https://www.beatport.com/track/x/31646569">Beatport</a></p></li>
+<p class="aktionen"><a class="knopf" href="https://open.spotify.com/track/2KpecX2OznNeSk8D357rOC">Spotify</a><a class="extern" href="https://www.beatport.com/track/x/31646569">Beatport</a><button class="herz" type="button" hidden data-uri="spotify:track:2KpecX2OznNeSk8D357rOC" aria-pressed="false" aria-label="Herz für You&#39;re Gonna Pay!">♡</button></p></li>
 </ol>
+
 <h2>In Deutschland gesperrt</h2>
 <p class="hinweis">Wird 60 Tage lang täglich neu geprüft.</p>
 <ul class="gesperrt"><li><a href="https://www.beatport.com/track/x/31462678">The Straikerz, Detailed, Damaxy – Bastards</a> (PAPI RAVE)</li><li><a href="https://www.beatport.com/track/x/31133255">E-Life, Act of rage – Uncharted</a> (Minus Is More)</li></ul>
+<script>// Läuft in der Radar-Seite: Herzen lesen und setzen, direkt bei Spotify. Anmeldung per PKCE, also ohne Geheimnis.
+// Das Token liegt nur im Browser dessen, der sich anmeldet. KENNUNG setzt motor/seite.mjs ein.
+(() => {
+  const API = 'https://api.spotify.com/v1/me/library', KONTO = 'https://accounts.spotify.com';
+  const KENNUNG = '1bd511adcab94feaac5796ec8723730f', HIER = location.origin + location.pathname, SCOPES = 'user-library-read user-library-modify';
+  const knoepfe = [...document.querySelectorAll('.herz')], verbinden = document.getElementById('verbinden'), meldung = document.getElementById('meldung');
+  const lies = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+  const merke = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+  const b64 = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/[+]/g, '-').replace(/[/]/g, '_').replace(/=/g, '');
+  const zufall = () => b64(crypto.getRandomValues(new Uint8Array(48)));
+
+  function abgemeldet(text = '') {
+    localStorage.removeItem('radar-token');
+    verbinden.hidden = false;
+    meldung.textContent = text;
+  }
+
+  async function anmelden() {
+    const verifier = zufall(), state = zufall();
+    merke('radar-login', { verifier, state });
+    const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+    location.href = `${KONTO}/authorize?` + new URLSearchParams({ client_id: KENNUNG, response_type: 'code', redirect_uri: HIER, scope: SCOPES, state,
+      code_challenge_method: 'S256', code_challenge: b64(new Uint8Array(hash)) });
+  }
+
+  async function tausche(daten) {
+    const r = await fetch(`${KONTO}/api/token`, { method: 'POST', body: new URLSearchParams({ client_id: KENNUNG, ...daten }) });
+    if (!r.ok) throw Object.assign(new Error(`Spotify-Anmeldung ${r.status}`), { abgelehnt: r.status === 400 });
+    const t = await r.json();
+    // Spotify schickt nicht immer ein neues Refresh-Token mit
+    merke('radar-token', { wert: t.access_token, bis: Date.now() + t.expires_in * 1000, neu: t.refresh_token || daten.refresh_token });
+  }
+
+  let erneuern; // zwei schnelle Klicks sollen das Token nur einmal erneuern
+  async function token() {
+    const t = lies('radar-token');
+    if (t.bis > Date.now() + 60_000) return t.wert;
+    erneuern ??= tausche({ grant_type: 'refresh_token', refresh_token: t.neu }).finally(() => { erneuern = null; });
+    await erneuern;
+    return lies('radar-token').wert;
+  }
+
+  async function api(methode, pfad, uris) {
+    const r = await fetch(`${API}${pfad}?uris=${encodeURIComponent(uris.join(','))}`, { method: methode, headers: { Authorization: `Bearer ${await token()}` } });
+    if (!r.ok) throw Object.assign(new Error(`Spotify ${r.status}`), { abgelehnt: r.status === 401 });
+    return methode === 'GET' ? r.json() : null;
+  }
+
+  const zeige = (k, an) => { k.setAttribute('aria-pressed', an); k.textContent = an ? '♥' : '♡'; };
+  const fehler = (e) => (e.abgelehnt ? abgemeldet('Die Anmeldung ist abgelaufen, bitte neu verbinden.') : (meldung.textContent = `Hat nicht geklappt: ${e.message}`));
+
+  async function ladeAlle() {
+    for (let i = 0; i < knoepfe.length; i += 40) {
+      const teil = knoepfe.slice(i, i + 40), an = await api('GET', '/contains', teil.map((k) => k.dataset.uri));
+      teil.forEach((k, j) => zeige(k, an[j]));
+    }
+  }
+
+  async function klick(k) {
+    if (!lies('radar-token')) return anmelden();
+    const an = k.getAttribute('aria-pressed') !== 'true';
+    k.disabled = true;
+    meldung.textContent = '';
+    try { await api(an ? 'PUT' : 'DELETE', '', [k.dataset.uri]); zeige(k, an); } catch (e) { fehler(e); } finally { k.disabled = false; }
+  }
+
+  async function start() {
+    for (const k of knoepfe) { k.hidden = false; k.addEventListener('click', () => klick(k)); }
+    verbinden.addEventListener('click', anmelden);
+    const q = new URLSearchParams(location.search), login = lies('radar-login');
+    if (q.has('code') || q.has('error')) {
+      history.replaceState(null, '', HIER);
+      localStorage.removeItem('radar-login');
+      if (!q.has('code') || !login || q.get('state') !== login.state) return abgemeldet('Die Anmeldung bei Spotify wurde abgebrochen.');
+      await tausche({ grant_type: 'authorization_code', code: q.get('code'), redirect_uri: HIER, code_verifier: login.verifier });
+    }
+    if (!lies('radar-token')) return abgemeldet();
+    await ladeAlle();
+  }
+  start().catch(fehler);
+  // Herzen, die inzwischen in der Spotify-App vergeben wurden, beim Zurückkehren nachladen
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && lies('radar-token')) ladeAlle().catch(fehler); });
+})();
+</script>
 </body></html>
